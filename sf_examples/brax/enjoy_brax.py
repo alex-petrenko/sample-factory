@@ -8,7 +8,7 @@ def main():
     """Script entry point."""
     register_brax_custom_components(evaluation=True)
     cfg = parse_brax_cfg(evaluation=True)
-    status = enjoy(cfg)
+    status, _avg_reward = enjoy(cfg)
     return status
 
 

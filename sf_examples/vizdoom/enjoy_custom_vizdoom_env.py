@@ -19,7 +19,7 @@ def main():
 
     register_custom_doom_env(custom_timeout=cfg.my_custom_doom_arg)
 
-    status = enjoy(cfg)
+    status, _avg_reward = enjoy(cfg)
     return status
 
 

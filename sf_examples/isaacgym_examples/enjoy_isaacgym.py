@@ -15,7 +15,7 @@ def main():
     """Script entry point."""
     register_isaacgym_custom_components()
     cfg = parse_isaacgym_cfg(evaluation=True)
-    status = enjoy(cfg)
+    status, _avg_reward = enjoy(cfg)
     return status
 
 

@@ -22,7 +22,7 @@ def main():  # pragma: no cover
     nethack_override_defaults(cfg.env, parser)
     cfg = parse_full_cfg(parser)
 
-    status = enjoy(cfg)
+    status, _avg_reward = enjoy(cfg)
     return status
 
 

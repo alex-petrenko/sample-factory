@@ -8,7 +8,7 @@ def main():
     """Script entry point."""
     register_mujoco_components()
     cfg = parse_mujoco_cfg(evaluation=True)
-    status = enjoy(cfg)
+    status, _avg_reward = enjoy(cfg)
     return status
 
 

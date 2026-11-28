@@ -17,7 +17,7 @@ def main():
     doom_override_defaults(parser)
     # second parsing pass yields the final configuration
     cfg = parse_full_cfg(parser)
-    status = enjoy(cfg)
+    status, _avg_reward = enjoy(cfg)
     return status
 
 
