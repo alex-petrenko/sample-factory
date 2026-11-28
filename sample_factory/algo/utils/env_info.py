@@ -3,6 +3,7 @@ from __future__ import annotations
 import multiprocessing
 import os
 import pickle
+import queue
 from dataclasses import dataclass
 from os.path import join
 from typing import Dict, List, Optional
@@ -124,7 +125,21 @@ def obtain_env_info_in_a_separate_process(cfg: Config) -> EnvInfo:
     p = ctx.Process(target=spawn_tmp_env_and_get_info, args=(sf_context, q, cfg))
     p.start()
 
-    env_info = q.get()
+    # if the process crashes (e.g. env creation fails) it never puts anything in the queue, don't wait forever
+    while True:
+        try:
+            env_info = q.get(timeout=1.0)
+            break
+        except queue.Empty:
+            if not p.is_alive():
+                try:
+                    env_info = q.get(timeout=1.0)  # process may have exited right after putting the result
+                    break
+                except queue.Empty:
+                    raise RuntimeError(
+                        f"Process obtaining env info exited with code {p.exitcode} before returning a result, "
+                        "see the error above"
+                    )
     p.join()
 
     if cfg.use_env_info_cache:

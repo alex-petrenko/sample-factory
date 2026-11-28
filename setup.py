@@ -21,7 +21,7 @@ _nethack_deps = [
     "nle ~= 1.0",
     "gymnasium < 1.0",
 ]
-_envpool_deps = ["envpool<1.0"]  # envpool 1.x hangs in our tests on close()
+_envpool_deps = ["envpool<0.9"]  # envpool>=0.9 replaced the MuJoCo v4 envs with v5
 _pettingzoo_deps = ["pettingzoo>=1.23", "pygame"]  # [classic] extra pulls hanabi which fails to build
 _onnx_deps = ["onnx", "onnxruntime", "onnxscript"]
 
