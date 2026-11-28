@@ -15,12 +15,8 @@ with open("README.md", "r") as f:
 
 
 _atari_deps = ["gymnasium[atari, accept-rom-license]"]
-_mujoco_deps = [
-    "gymnasium[mujoco]",
-    # mujoco<3 can't load OpenGL on recent macOS, mujoco>=3 breaks Swimmer-v4 (fixed only in gymnasium 1.0)
-    "mujoco<2.5; platform_system != 'Darwin'",
-    "mujoco>=3.0; platform_system == 'Darwin'",
-]
+# mujoco<3 can't load OpenGL on recent macOS. Note: Swimmer-v4 from gymnasium<1.0 doesn't load with mujoco>=3
+_mujoco_deps = ["gymnasium[mujoco]", "mujoco>=3.0"]
 _nethack_deps = [
     "nle ~= 1.0",
     "gymnasium < 1.0",
