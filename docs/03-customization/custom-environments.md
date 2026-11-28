@@ -110,7 +110,7 @@ def main():
     """Script entry point."""
     register_custom_env_envs()
     cfg = parse_args(evaluation=True)
-    status = enjoy(cfg)
+    status, _avg_reward = enjoy(cfg)
     return status
 
 

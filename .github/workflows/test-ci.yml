@@ -10,6 +10,10 @@ on:
     - master
     - sf2
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   run-tests-ubuntu:
     strategy:
@@ -18,6 +22,7 @@ jobs:
         python-version: ['3.10', '3.11']
         os: ['ubuntu-latest']
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     steps:
     - uses: actions/checkout@v4
     - name: Set up Python
@@ -25,6 +30,7 @@ jobs:
       with:
         python-version: ${{ matrix.python-version }}
         cache: pip
+        cache-dependency-path: setup.py
     - name: Install dependencies
       run: |
         pip install -e '.[atari, mujoco, envpool, pettingzoo, onnx]'
@@ -35,7 +41,7 @@ jobs:
       with:
         timeout_minutes: 10
         max_attempts: 5
-        command: pytest -s tests/test_precheck.py & pytest -s tests/algo/test_pbt.py
+        command: pytest -s tests/test_precheck.py && pytest -s tests/algo/test_pbt.py
     - name: Run tests
       run: |
         # run all tests
@@ -48,6 +54,7 @@ jobs:
         python-version: ['3.10', '3.11']
         os: ['macos-latest']
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     steps:
     - uses: actions/checkout@v4
     - name: Set up Python
@@ -55,6 +62,7 @@ jobs:
       with:
         python-version: ${{ matrix.python-version }}
         cache: pip
+        cache-dependency-path: setup.py
     - name: Install dependencies
       run: |
         pip install -e '.[atari, mujoco, pettingzoo, onnx]'
@@ -65,7 +73,7 @@ jobs:
       with:
         timeout_minutes: 10
         max_attempts: 5
-        command: pytest -s tests/test_precheck.py & pytest -s tests/algo/test_pbt.py
+        command: pytest -s tests/test_precheck.py && pytest -s tests/algo/test_pbt.py
     - name: Run tests
       run: |
         # run all tests

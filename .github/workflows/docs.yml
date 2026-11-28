@@ -17,6 +17,7 @@ jobs:
         with:
           python-version: '3.11'
           cache: pip
+          cache-dependency-path: setup.py
       - name: install dependencies
         run: |
           pip install mkdocs-material
@@ -31,7 +32,7 @@ jobs:
       - name: build the website
         # on PRs only check that the docs build, deploy only from master
         if: github.event_name == 'pull_request'
-        run: mkdocs build
+        run: mkdocs build --strict
       - name: deploy the website
         if: github.event_name == 'push'
         run: mkdocs gh-deploy --force
