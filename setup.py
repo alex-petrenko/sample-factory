@@ -15,14 +15,19 @@ with open("README.md", "r") as f:
 
 
 _atari_deps = ["gymnasium[atari, accept-rom-license]"]
-_mujoco_deps = ["gymnasium[mujoco]", "mujoco<2.5"]
+_mujoco_deps = [
+    "gymnasium[mujoco]",
+    # mujoco<3 can't load OpenGL on recent macOS, mujoco>=3 breaks Swimmer-v4 (fixed only in gymnasium 1.0)
+    "mujoco<2.5; platform_system != 'Darwin'",
+    "mujoco>=3.0; platform_system == 'Darwin'",
+]
 _nethack_deps = [
     "nle ~= 1.0",
     "gymnasium < 1.0",
 ]
 _envpool_deps = ["envpool"]
-_pettingzoo_deps = ["pettingzoo[classic]"]
-_onnx_deps = ["onnx", "onnxruntime"]
+_pettingzoo_deps = ["pettingzoo>=1.23", "pygame"]  # [classic] extra pulls hanabi which fails to build
+_onnx_deps = ["onnx", "onnxruntime", "onnxscript"]
 
 _docs_deps = [
     "mkdocs-material",

@@ -51,7 +51,7 @@ between the two shows why Sample Factory is often much faster.
 
 ## Vectorized environments
 
-In GPU-accelerated environments like [IsaacGym](09-environment-integrations/isaacgym.md) async mode does not provide
+In GPU-accelerated environments like [IsaacGym](../09-environment-integrations/isaacgym.md) async mode does not provide
 a significant speedup because we do everything on the same device anyway. For these environments it is recommended to use
 sync mode for maximum sample efficiency.
 

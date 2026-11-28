@@ -1,18 +1,22 @@
-name: docs 
+name: docs
 on:
   push:
+    branches:
+      - master
+  pull_request:
     branches:
       - master
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v2
+      - uses: actions/setup-python@v5
         with:
-          python-version: 3.9
+          python-version: '3.11'
+          cache: pip
       - name: install dependencies
         run: |
           pip install mkdocs-material
@@ -24,5 +28,10 @@ jobs:
           pip install -e .
       - name: generate config params doc
         run: bash ./docs/cfg-params.sh
+      - name: build the website
+        # on PRs only check that the docs build, deploy only from master
+        if: github.event_name == 'pull_request'
+        run: mkdocs build
       - name: deploy the website
+        if: github.event_name == 'push'
         run: mkdocs gh-deploy --force

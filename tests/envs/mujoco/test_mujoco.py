@@ -8,7 +8,7 @@ from sample_factory.algo.utils.misc import ExperimentStatus
 from sample_factory.train import make_runner
 from sample_factory.utils.typing import Config
 from sample_factory.utils.utils import log
-from sf_examples.mujoco.mujoco_utils import mujoco_available
+from sf_examples.mujoco.mujoco_utils import mujoco_available, swimmer_v4_supported
 from sf_examples.mujoco.train_mujoco import parse_mujoco_cfg, register_mujoco_components
 from tests.utils import clean_test_dir
 
@@ -80,6 +80,8 @@ class TestMujoco:
     @pytest.mark.parametrize("num_workers", [1, 8])
     @pytest.mark.parametrize("batched_sampling", [False, True])
     def test_basic_envs(self, env_name, batched_sampling, num_workers):
+        if env_name == "mujoco_swimmer" and not swimmer_v4_supported():
+            pytest.skip("Swimmer-v4 is incompatible with mujoco>=3.0 (fixed in Swimmer-v5, gymnasium>=1.0)")
         self._run_test_env(env=env_name, num_workers=num_workers, batched_sampling=batched_sampling)
 
     @pytest.mark.parametrize("env_name", ["mujoco_pendulum", "mujoco_doublependulum"])
