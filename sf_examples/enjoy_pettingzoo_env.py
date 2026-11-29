@@ -8,7 +8,7 @@ def main():  # pragma: no cover
     """Script entry point."""
     register_custom_components()
     cfg = parse_custom_args(evaluation=True)
-    status = enjoy(cfg)
+    status, _avg_reward = enjoy(cfg)
     return status
 
 

@@ -9,7 +9,7 @@ def main():
     register_atari_components()
     cfg = parse_atari_args(evaluation=True)
 
-    status = enjoy(cfg)
+    status, _avg_reward = enjoy(cfg)
     return status
 
 

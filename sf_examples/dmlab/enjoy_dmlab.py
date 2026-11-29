@@ -8,7 +8,7 @@ def main():
     """Script entry point."""
     register_dmlab_components()
     cfg = parse_dmlab_args(evaluation=True)
-    status = enjoy(cfg)
+    status, _avg_reward = enjoy(cfg)
     return status
 
 

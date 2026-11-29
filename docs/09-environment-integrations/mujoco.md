@@ -56,6 +56,9 @@ Specify the environment to run with the `--env` command line parameter. The foll
 | Reacher-v4                | mujoco_reacher                        |
 | Swimmer-v4                | mujoco_swimmer                        |
 
+Note: Swimmer-v4 from `gymnasium<1.0` is incompatible with `mujoco>=3.0` (which Sample Factory requires).
+To use it, install `mujoco<3.0` manually (not supported on recent macOS versions).
+
 
 ### Results
 

@@ -86,5 +86,5 @@ Minibatch size is determined by `--batch_size` and number of epochs is determine
 `batch_size * num_batches_per_epoch`, and in total `batch_size * num_batches_per_epoch * num_epochs` SGD steps are performed
 on each dataset (sorry for the obvious confusion between "batch" and "minibatch" terms, the parameter names are kept largely for legacy reasons).
 * **signals** are messages sent between components. Signals are connected to **slots**, which are functions that are called
-when a signal is received. This mechanism is inspired by Qt's signals and slots (see the [dedicated section on message passing](06-architecture/message-passing.md)).
+when a signal is received. This mechanism is inspired by Qt's signals and slots (see the [dedicated section on message passing](message-passing.md)).
 * **shared memory buffers** are PyTorch tensors shared between processes, created with `share_memory_()` method.
