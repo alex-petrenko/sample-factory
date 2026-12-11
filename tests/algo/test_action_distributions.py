@@ -283,3 +283,22 @@ def test_tuple_argmax_respects_action_masks():
     actions = argmax_actions(distribution)
 
     torch.testing.assert_close(actions, torch.tensor([[1, 0], [1, 2], [0, 1]]))
+
+
+@pytest.mark.parametrize("mask_dtype", [torch.int8, torch.float32])
+def test_symmetric_kl_with_uniform_prior_respects_action_mask(mask_dtype):
+    action_space = gym.spaces.Discrete(5)
+    logits = torch.tensor([[2.0, -1.0, 0.5, 3.0, 0.0], [0.0, 0.0, 0.0, 7.0, 0.0]])
+    mask = torch.tensor([[1, 0, 1, 1, 0], [1, 1, 1, 0, 0]], dtype=mask_dtype)
+
+    masked_kl = get_action_distribution(action_space, logits, mask).symmetric_kl_with_uniform_prior()
+
+    # must match the unmasked formula applied to the valid actions only
+    for i in range(logits.shape[0]):
+        valid_logits = logits[i : i + 1, mask[i] != 0]
+        valid_space = gym.spaces.Discrete(valid_logits.shape[1])
+        expected = get_action_distribution(valid_space, valid_logits).symmetric_kl_with_uniform_prior()
+        torch.testing.assert_close(masked_kl[i : i + 1], expected)
+
+    # zero for a policy that is uniform over the valid actions (row 1 only puts a large logit on a masked action)
+    assert abs(masked_kl[1].item()) < 1e-5

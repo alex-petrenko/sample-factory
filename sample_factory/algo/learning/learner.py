@@ -192,7 +192,10 @@ class Learner(Configurable):
                     "WARNING! It is generally recommended to enable Fixed KL loss (https://arxiv.org/pdf/1707.06347.pdf) for continuous action tasks to avoid potential numerical issues. "
                     "I.e. set --kl_loss_coeff=0.1"
                 )
-            self.kl_loss_func = lambda action_space, action_logits, distribution, valids, num_invalids: (None, 0.0)
+            self.kl_loss_func = lambda action_space, action_logits, action_mask, distribution, valids, num_invalids: (
+                None,
+                0.0,
+            )
         else:
             self.kl_loss_func = self._kl_loss
 
@@ -460,9 +463,9 @@ class Learner(Configurable):
         return value_loss
 
     def _kl_loss(
-        self, action_space, action_logits, action_distribution, valids, num_invalids: int
+        self, action_space, action_logits, action_mask, action_distribution, valids, num_invalids: int
     ) -> Tuple[Tensor, Tensor]:
-        old_action_distribution = get_action_distribution(action_space, action_logits)
+        old_action_distribution = get_action_distribution(action_space, action_logits, action_mask)
         kl_old = action_distribution.kl_divergence(old_action_distribution)
         kl_old = masked_select(kl_old, valids, num_invalids)
         kl_loss = kl_old.mean()
@@ -549,6 +552,9 @@ class Learner(Configurable):
 
             valids = mb.valids
 
+            # experience was collected with the masked policy, so the learner must use the same mask (None if unused)
+            action_mask = mb.normalized_obs.get("action_mask")
+
         # calculate policy head outside of recurrent loop
         with self.timing.add_time("forward_head"):
             head_outputs = self.actor_critic.forward_head(mb.normalized_obs)
@@ -586,7 +592,9 @@ class Learner(Configurable):
 
         with self.timing.add_time("tail"):
             # calculate policy tail outside of recurrent loop
-            result = self.actor_critic.forward_tail(core_outputs, values_only=False, sample_actions=False)
+            result = self.actor_critic.forward_tail(
+                core_outputs, values_only=False, sample_actions=False, action_mask=action_mask
+            )
             action_distribution = self.actor_critic.action_distribution()
             log_prob_actions = action_distribution.log_prob(mb.actions)
             ratio = torch.exp(log_prob_actions - mb.log_prob_actions)  # pi / pi_old
@@ -652,7 +660,7 @@ class Learner(Configurable):
             policy_loss = self._policy_loss(ratio, adv, clip_ratio_low, clip_ratio_high, valids, num_invalids)
             exploration_loss = self.exploration_loss_func(action_distribution, valids, num_invalids)
             kl_old, kl_loss = self.kl_loss_func(
-                self.actor_critic.action_space, mb.action_logits, action_distribution, valids, num_invalids
+                self.actor_critic.action_space, mb.action_logits, action_mask, action_distribution, valids, num_invalids
             )
             old_values = mb["values"]
             value_loss = self._value_loss(values, old_values, targets, clip_value, valids, num_invalids)
@@ -763,6 +771,7 @@ class Learner(Configurable):
                         old_action_distribution = get_action_distribution(
                             self.actor_critic.action_space,
                             mb.action_logits,
+                            mb.normalized_obs.get("action_mask"),
                         )
                         kl_old = action_distribution.kl_divergence(old_action_distribution)
                         kl_old = masked_select(kl_old, mb.valids, num_invalids)
