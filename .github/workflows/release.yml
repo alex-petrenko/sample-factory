@@ -1,0 +1,80 @@
+name: release
+
+# Publishes a release when a version tag is pushed:
+#   git tag v2.2.0 && git push origin v2.2.0
+# The tag must match the version in setup.py, release notes are taken from docs/11-release-notes/release-notes.md.
+# PyPI uses trusted publishing (no API token), configured at https://pypi.org/manage/project/sample-factory/settings/publishing/
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check that the tag matches the package version
+        run: |
+          version=$(grep -oP 'version="\K[^"]+' setup.py)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in setup.py"
+            exit 1
+          fi
+      - name: Extract release notes
+        run: |
+          # everything between "##### <tag>" and the next "##### " header
+          awk -v tag="##### $GITHUB_REF_NAME" '$0 == tag {found=1; next} found && /^##### / {exit} found' \
+            docs/11-release-notes/release-notes.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "::error::No release notes for $GITHUB_REF_NAME in docs/11-release-notes/release-notes.md"
+            exit 1
+          fi
+          cat release-notes.md
+      - name: Build sdist and wheel
+        run: |
+          pip install build twine
+          python -m build
+          twine check --strict dist/*
+      - name: Smoke test the wheel
+        run: |
+          pip install dist/*.whl
+          cd /tmp && python -c "import sample_factory, sf_examples; from sample_factory.train import run_rl"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: |
+            dist/
+            release-notes.md
+
+  publish-pypi:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/sample-factory
+    permissions:
+      id-token: write  # trusted publishing
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  github-release:
+    needs: publish-pypi
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes-file release-notes.md
