@@ -2474,6 +2474,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#releasing-maintainers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Releasing (maintainers)
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2605,6 +2616,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#releasing-maintainers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Releasing (maintainers)
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2714,6 +2736,20 @@ repository regularly. This way you can quickly account for changes:</p>
 <li>Once you are satisfied, go the webpage of your fork on GitHub. Click on "Pull request" to send your to the project maintainers for review.</li>
 </ol>
 <p>See also <a href="../doc-contribution/">additional notes</a> on how to contribute to the documentation website.</p>
+<h2 id="releasing-maintainers">Releasing (maintainers)<a class="headerlink" href="#releasing-maintainers" title="Permanent link">&para;</a></h2>
+<ol>
+<li>In a PR, bump <code>version</code> in <code>setup.py</code> and add a <code>##### vX.Y.Z</code> section on top of
+   <code>docs/11-release-notes/release-notes.md</code>. Merge it once CI is green.</li>
+<li>
+<p>Tag the merged commit on <code>master</code> and push the tag:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>git<span class="w"> </span>checkout<span class="w"> </span>master<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>pull
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>git<span class="w"> </span>tag<span class="w"> </span>vX.Y.Z<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>vX.Y.Z
+</code></pre></div>
+</li>
+</ol>
+<p>The <code>release</code> workflow (<code>.github/workflows/release.yml</code>) checks that the tag matches <code>setup.py</code>, builds and
+smoke-tests the package, publishes it to PyPI (trusted publishing, no API token) and creates a GitHub release
+with the notes from <code>release-notes.md</code>.</p>
 
 
 
@@ -2736,7 +2772,7 @@ repository regularly. This way you can quickly account for changes:</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="February 23, 2023 06:39:36 UTC">February 23, 2023</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 15, 2026 06:28:37 UTC">December 15, 2026</span>
   </span>
 
     
@@ -2762,6 +2798,7 @@ repository regularly. This way you can quickly account for changes:</p>
     <nav>
       
         <a href="mailto:petrenko@usc.edu">Aleksei Petrenko</a>, 
+        <a href="mailto:apetrenko1991@gmail.com">Aleksei Petrenko</a>, 
         <a href="mailto:mwang283@usc.edu">Ming Wang</a>
     </nav>
   </span>

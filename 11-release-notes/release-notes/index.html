@@ -2353,21 +2353,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#v213" class="md-nav__link">
+  <a href="#v220" class="md-nav__link">
     <span class="md-ellipsis">
       
-        v2.1.3
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#v212" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        v2.1.2
+        v2.2.0
       
     </span>
   </a>
@@ -2705,21 +2694,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#v213" class="md-nav__link">
+  <a href="#v220" class="md-nav__link">
     <span class="md-ellipsis">
       
-        v2.1.3
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#v212" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        v2.1.2
+        v2.2.0
       
     </span>
   </a>
@@ -2890,13 +2868,36 @@
 
 
 <h1 id="recent-releases">Recent releases<a class="headerlink" href="#recent-releases" title="Permanent link">&para;</a></h1>
-<h5 id="v213">v2.1.3<a class="headerlink" href="#v213" title="Permanent link">&para;</a></h5>
+<h5 id="v220">v2.2.0<a class="headerlink" href="#v220" title="Permanent link">&para;</a></h5>
+<p>Requires Python 3.10+ (tested on 3.10 and 3.11, Linux and macOS incl. Apple Silicon).
+Versions 2.1.2 and 2.1.3 were never published to PyPI, their changes are included here.</p>
+<p>New features:</p>
 <ul>
-<li>Minor compatibility fixes</li>
+<li>Export trained models to ONNX (<code>sample_factory.export_onnx</code>)</li>
+<li>PettingZoo Parallel API support and action masking, see <a href="https://www.samplefactory.dev/07-advanced-topics/action-masking/">action masking</a></li>
+<li>NetHack integration (<code>pip install sample-factory[nethack]</code>, NLE 1.0)</li>
+<li>Fast evaluation with async sampling (e.g. <code>sf_examples.mujoco.fast_eval_mujoco</code>)</li>
+<li>Log <code>env_steps</code> as the x-axis in Weights &amp; Biases, <code>--wandb_dir</code> to set the W&amp;B directory</li>
+<li>MuJoCo works on Apple Silicon (requires <code>mujoco&gt;=3.0</code>)</li>
+<li>Windows support for training</li>
 </ul>
-<h5 id="v212">v2.1.2<a class="headerlink" href="#v212" title="Permanent link">&para;</a></h5>
+<p>Fixes:</p>
 <ul>
-<li>Minor compatibility fixes</li>
+<li>Action masks are now applied in the learner too: PPO ratio, KL and exploration losses were computed with the unmasked policy</li>
+<li>Load checkpoints saved before the 2022 model refactors (e.g. older pretrained models on the HuggingFace Hub)</li>
+<li>Shell command injection via <code>video_name</code> (e.g. from a downloaded <code>config.json</code>)</li>
+<li>Training hung forever if the environment failed to start in a subprocess</li>
+<li>Deterministic (argmax) actions for tuple action spaces with batch size &gt; 1</li>
+<li>V-trace fix, advantage summaries were never logged, <code>--train_for_seconds</code> was ignored</li>
+<li>PyTorch 2.6+ compatibility (checkpoint loading)</li>
+<li>Recording videos: missing terminal frames, <code>FileExistsError</code> in multi-agent Doom</li>
+<li><code>enjoy</code> scripts returned a non-zero exit code on success</li>
+</ul>
+<p>Dependency changes:</p>
+<ul>
+<li><code>mujoco&gt;=3.0,&lt;5</code>. Note: Swimmer-v4 from <code>gymnasium&lt;1.0</code> doesn't work with mujoco 3+</li>
+<li><code>pettingzoo</code> extra no longer pulls <code>pettingzoo[classic]</code> (which failed to build), <code>onnx</code> extra includes <code>onnxscript</code></li>
+<li><code>envpool&lt;0.9</code> (newer versions dropped the MuJoCo v4 environments)</li>
 </ul>
 <h5 id="v211">v2.1.1<a class="headerlink" href="#v211" title="Permanent link">&para;</a></h5>
 <ul>
@@ -3009,7 +3010,7 @@ Otherwise numerical instabilities can occur in certain environments, especially 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="June 20, 2024 02:18:57 UTC">June 20, 2024</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 15, 2026 06:28:37 UTC">December 15, 2026</span>
   </span>
 
     
@@ -3034,8 +3035,8 @@ Otherwise numerical instabilities can occur in certain environments, especially 
     </span>
     <nav>
       
-        <a href="mailto:petrenko@usc.edu">Aleksei Petrenko</a>, 
         <a href="mailto:apetrenko1991@gmail.com">Aleksei Petrenko</a>, 
+        <a href="mailto:petrenko@usc.edu">Aleksei Petrenko</a>, 
         <a href="mailto:mwang283@usc.edu">Ming Wang</a>
     </nav>
   </span>
