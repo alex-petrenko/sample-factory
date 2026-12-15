@@ -100,3 +100,17 @@ If you would like to work on any of the open Issues:
 9. Once you are satisfied, go the webpage of your fork on GitHub. Click on "Pull request" to send your to the project maintainers for review.
 
 See also [additional notes](doc-contribution.md) on how to contribute to the documentation website.
+## Releasing (maintainers)
+
+1. In a PR, bump `version` in `setup.py` and add a `##### vX.Y.Z` section on top of
+   `docs/11-release-notes/release-notes.md`. Merge it once CI is green.
+2. Tag the merged commit on `master` and push the tag:
+
+    ```bash
+    git checkout master && git pull
+    git tag vX.Y.Z && git push origin vX.Y.Z
+    ```
+
+The `release` workflow (`.github/workflows/release.yml`) checks that the tag matches `setup.py`, builds and
+smoke-tests the package, publishes it to PyPI (trusted publishing, no API token) and creates a GitHub release
+with the notes from `release-notes.md`.

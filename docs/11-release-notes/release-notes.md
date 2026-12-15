@@ -1,12 +1,37 @@
 # Recent releases
 
-##### v2.1.3
+##### v2.2.0
 
-* Minor compatibility fixes
+Requires Python 3.10+ (tested on 3.10 and 3.11, Linux and macOS incl. Apple Silicon).
+Versions 2.1.2 and 2.1.3 were never published to PyPI, their changes are included here.
 
-##### v2.1.2
+New features:
 
-* Minor compatibility fixes
+* Export trained models to ONNX (`sample_factory.export_onnx`)
+* PettingZoo Parallel API support and action masking, see [action masking](https://www.samplefactory.dev/07-advanced-topics/action-masking/)
+* NetHack integration (`pip install sample-factory[nethack]`, NLE 1.0)
+* Fast evaluation with async sampling (e.g. `sf_examples.mujoco.fast_eval_mujoco`)
+* Log `env_steps` as the x-axis in Weights & Biases, `--wandb_dir` to set the W&B directory
+* MuJoCo works on Apple Silicon (requires `mujoco>=3.0`)
+* Windows support for training
+
+Fixes:
+
+* Action masks are now applied in the learner too: PPO ratio, KL and exploration losses were computed with the unmasked policy
+* Load checkpoints saved before the 2022 model refactors (e.g. older pretrained models on the HuggingFace Hub)
+* Shell command injection via `video_name` (e.g. from a downloaded `config.json`)
+* Training hung forever if the environment failed to start in a subprocess
+* Deterministic (argmax) actions for tuple action spaces with batch size > 1
+* V-trace fix, advantage summaries were never logged, `--train_for_seconds` was ignored
+* PyTorch 2.6+ compatibility (checkpoint loading)
+* Recording videos: missing terminal frames, `FileExistsError` in multi-agent Doom
+* `enjoy` scripts returned a non-zero exit code on success
+
+Dependency changes:
+
+* `mujoco>=3.0,<5`. Note: Swimmer-v4 from `gymnasium<1.0` doesn't work with mujoco 3+
+* `pettingzoo` extra no longer pulls `pettingzoo[classic]` (which failed to build), `onnx` extra includes `onnxscript`
+* `envpool<0.9` (newer versions dropped the MuJoCo v4 environments)
 
 ##### v2.1.1
 
