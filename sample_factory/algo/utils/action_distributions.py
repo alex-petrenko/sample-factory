@@ -170,19 +170,15 @@ class CategoricalActionDistribution:
 
         if self.action_mask is not None:
             # uniform prior over the valid actions only
+            # masked actions have zero weight in both terms (their log-probs are large but finite)
             valid = self.action_mask != 0
             num_valid = valid.sum(dim=-1, keepdim=True).clamp_min(1)
             uniform_prob = valid / num_valid
             log_uniform_prob = -torch.log(num_valid.to(log_probs.dtype))
-            # masked actions have zero weight in both terms (their log-probs are large but finite)
-            return 0.5 * (
-                (probs * (log_probs - log_uniform_prob)).sum(dim=-1)
-                + (uniform_prob * (log_uniform_prob - log_probs)).sum(dim=-1)
-            )
-
-        num_categories = log_probs.shape[-1]
-        uniform_prob = 1 / num_categories
-        log_uniform_prob = math.log(uniform_prob)
+        else:
+            num_categories = log_probs.shape[-1]
+            uniform_prob = 1 / num_categories
+            log_uniform_prob = math.log(uniform_prob)
 
         return 0.5 * (
             (probs * (log_probs - log_uniform_prob)).sum(dim=-1)
