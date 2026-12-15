@@ -55,7 +55,7 @@ Clips below demonstrate ViZDoom, IsaacGym, DMLab-30, Megaverse, Mujoco, and Atar
 * [Serial (single-process) mode](https://www.samplefactory.dev/07-advanced-topics/serial-mode/) for easy debugging
 * Optimal performance in both CPU-based and [GPU-accelerated environments](https://www.samplefactory.dev/09-environment-integrations/isaacgym/)
 * Single- & multi-agent training, self-play, supports [training multiple policies](https://www.samplefactory.dev/07-advanced-topics/multi-policy-training/) at once on one or many GPUs
-* Population-Based Training ([PBT](https://www.samplefactory.dev/07-advanced-topics/multi-policy-training/))
+* Population-Based Training ([PBT](https://www.samplefactory.dev/07-advanced-topics/pbt/))
 * Discrete, continuous, hybrid action spaces
 * Vector-based, image-based, dictionary observation spaces
 * Automatically creates a model architecture by parsing action/observation space specification. Supports [custom model architectures](https://www.samplefactory.dev/03-customization/custom-models/)
@@ -166,4 +166,4 @@ If you use this repository in your work or otherwise wish to cite it, please mak
 ```
 
 For questions, issues, inquiries please join Discord. 
-Github issues and pull requests are welcome! Check out the [contribution guidelines](https://www.samplefactory.dev/community/contribution/).
+Github issues and pull requests are welcome! Check out the [contribution guidelines](https://www.samplefactory.dev/12-community/contribution/).
