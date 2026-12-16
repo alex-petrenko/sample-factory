@@ -1,0 +1,44 @@
+name: retry lost runners
+
+# GitHub sometimes fails to find a hosted runner for a job (macOS arm64 capacity in particular) and gives up
+# with "The job was not acquired by Runner of type hosted even after multiple attempts".
+# Re-run such runs, but only if every unsuccessful job was lost this way: real failures are never retried.
+
+on:
+  workflow_run:
+    workflows: [tests, coverage]
+    types: [completed]
+
+permissions:
+  actions: write  # re-run workflows
+  checks: read    # read job annotations
+
+jobs:
+  retry:
+    # at most 2 extra attempts
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt < 3
+    runs-on: ubuntu-latest
+    steps:
+      - name: Re-run if jobs were never picked up by a runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          jobs=$(gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs" --paginate \
+            --jq '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped") | .id')
+          if [ -z "$jobs" ]; then
+            echo "No unsuccessful jobs"
+            exit 0
+          fi
+
+          for job in $jobs; do
+            if ! gh api "repos/$REPO/check-runs/$job/annotations" --jq '.[].message' | grep -q "not acquired by Runner"; then
+              echo "Job $job failed for a different reason (or was cancelled by a newer run), not retrying"
+              exit 0
+            fi
+          done
+
+          echo "All unsuccessful jobs were never picked up by a runner, re-running them"
+          gh run rerun "$RUN_ID" --failed --repo "$REPO"
