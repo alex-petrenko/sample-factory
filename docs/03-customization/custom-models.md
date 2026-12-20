@@ -19,15 +19,18 @@ asymmetric actor-critic where critic observes more information, which can be use
 
 ## Custom model template
 
-The following template demonstrates how different components of the model can be customized.
-Feel free to combine this with the custom environment template above to create a fully custom environment & model combination.
+The factory calls the registered actor-critic with `(cfg, obs_space, action_space)`.
+This custom model always shares weights between the actor and critic. Keep `--actor_critic_share_weights=True` when using it.
+It uses the default encoder, core and decoder.
+To customize individual components instead, fill in the corresponding templates below, including `get_out_size()`, before registering them.
 
 ```python3
-from sample_factory.model.encoder import Encoder
-from sample_factory.model.decoder import Decoder
-from sample_factory.model.core import ModelCore
-from sample_factory.model.actor_critic import ActorCritic
 from sample_factory.algo.utils.context import global_model_factory
+from sample_factory.model.actor_critic import ActorCriticSharedWeights, obs_space_without_action_mask
+from sample_factory.model.core import ModelCore
+from sample_factory.model.decoder import Decoder
+from sample_factory.model.encoder import Encoder
+from sample_factory.utils.typing import ActionSpace, Config, ObsSpace
 
 
 class CustomEncoder(Encoder):
@@ -35,17 +38,18 @@ class CustomEncoder(Encoder):
         super().__init__(cfg)
         # build custom encoder architecture
         ...
-    
+
     def forward(self, obs_dict):
         # custom forward logic
         ...
+
 
 class CustomCore(ModelCore):
     def __init__(self, cfg: Config, input_size: int):
         super().__init__(cfg)
         # build custom core architecture
         ...
-    
+
     def forward(self, head_output, rnn_states):
         # custom forward logic
         ...
@@ -56,58 +60,29 @@ class CustomDecoder(Decoder):
         super().__init__(cfg)
         # build custom decoder architecture
         ...
-    
+
     def forward(self, core_output):
         # custom forward logic
         ...
 
-class CustomActorCritic(ActorCritic):
-    def __init__(
-        self,
-        model_factory,
-        obs_space: ObsSpace,
-        action_space: ActionSpace,
-        cfg: Config,
-    ):
-    super().__init__(obs_space, action_space, cfg)
 
-    self.encoder = CustomEncoder(cfg, obs_space)
-    self.core = CustomCore(cfg, self.encoder.get_out_size())
-    self.decoder = CustomDecoder(cfg, self.core.get_out_size())
-    self.critic_linear = nn.Linear(self.decoder.get_out_size())
-    self.action_parameterization = self.get_action_parameterization(
-        self.decoder.get_out_size()
-    ) 
-
-    def forward(self, normalized_obs_dict, rnn_states, values_only=False):
-        # forward logic
-        ...
+class CustomActorCritic(ActorCriticSharedWeights):
+    def __init__(self, cfg: Config, obs_space: ObsSpace, action_space: ActionSpace):
+        super().__init__(global_model_factory(), obs_space_without_action_mask(obs_space), action_space, cfg)
+        # Add custom layers here or override forward_head, forward_core or forward_tail.
 
 
 def register_model_components():
-    # register custom components with the factory
-    # you can register an entire Actor Critic model
     global_model_factory().register_actor_critic_factory(CustomActorCritic)
 
-    # or individual components
-    global_model_factory().register_encoder_factory(CustomEncoder)
-    global_model_factory().register_model_core_factory(CustomCore)
-    global_model_factory().register_decoder_factory(CustomDecoder)
-
-def main():
-    """Script entry point."""
-    register_model_components()
-    cfg = parse_args()
-
-    status = run_rl(cfg)
-    return status
-
-
-if __name__ == "__main__":
-    sys.exit(main())
-
-
+    # Alternatively, register only the components you have implemented:
+    # global_model_factory().register_encoder_factory(CustomEncoder)
+    # global_model_factory().register_model_core_factory(CustomCore)
+    # global_model_factory().register_decoder_factory(CustomDecoder)
 ```
+
+Call `register_model_components()` before `run_rl(cfg)` in your training script and before `enjoy(cfg)` in your evaluation script.
+See the [custom environment template](custom-environments.md) for both entry points.
 
 ## Examples
 
