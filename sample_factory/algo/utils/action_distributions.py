@@ -307,7 +307,6 @@ class ContinuousActionDistribution(Independent):
         super().__init__(normal_dist, 1, validate_args=False)
 
     @staticmethod
-    @torch.jit.script
     def _init_impl(params: Tensor, stddev_min: float, stddev_max: float):
         # using torch.chunk here is slightly faster than plain indexing
         means, log_std = torch.chunk(params, 2, dim=1)

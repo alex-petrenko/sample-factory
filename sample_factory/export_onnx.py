@@ -62,24 +62,11 @@ class OnnxExporter(nn.Module):
             return actions
 
 
-def create_onnx_exporter(cfg: Config, env: BatchedVecEnv, enable_jit=False) -> OnnxExporter:
+def create_onnx_exporter(cfg: Config, env: BatchedVecEnv) -> OnnxExporter:
     env_info = extract_env_info(env, cfg)
     device = torch.device("cpu")
 
-    if enable_jit:
-        actor_critic = create_actor_critic(cfg, env.observation_space, env.action_space)
-    else:
-        try:
-            # HACK: disable torch.jit to avoid the following problem:
-            # https://github.com/pytorch/pytorch/issues/47887
-            #
-            # The other workaround is to use torch.jit.trace, but it requires
-            # to change many things of models too
-            torch.jit._state.disable()  # type: ignore[reportAttributeAccessIssue]
-            actor_critic = create_actor_critic(cfg, env.observation_space, env.action_space)
-        finally:
-            torch.jit._state.enable()  # type: ignore[reportAttributeAccessIssue]
-
+    actor_critic = create_actor_critic(cfg, env.observation_space, env.action_space)
     actor_critic.eval()
     actor_critic.model_to_device(device)
     load_state_dict(cfg, actor_critic, device)
