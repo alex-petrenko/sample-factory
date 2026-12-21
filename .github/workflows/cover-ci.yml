@@ -8,10 +8,8 @@ on:
     branches:
     - master
 
-# cancel superseded PR runs; every push to master gets its own group so master runs always complete
-# (the status badge shows cancelled runs as failing)
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

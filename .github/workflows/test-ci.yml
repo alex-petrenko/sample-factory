@@ -10,13 +10,25 @@ on:
     - master
     - sf2
 
-# cancel superseded PR runs; every push to master gets its own group so master runs always complete
-# (the status badge shows cancelled runs as failing)
+# cancel superseded runs, also on master: the README badge is set by the badge-* jobs below,
+# so cancelled runs don't show up as failing
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  badge-pending:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set the README badge to pending
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+      run: .github/scripts/update_badge.sh tests pending yellow
+
   run-tests-ubuntu:
     strategy:
       fail-fast: false
@@ -80,3 +92,24 @@ jobs:
       run: |
         # run all tests
         pytest -s -k "not torch_tensor_share"
+
+  badge-result:
+    needs: [run-tests-ubuntu, run-tests-mac]
+    # a cancelled run leaves the badge alone, the run that superseded it has already set it to pending
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set the README badge to the test result
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+        RESULT: ${{ (needs.run-tests-ubuntu.result == 'success' && needs.run-tests-mac.result == 'success') && 'passing' || 'failing' }}
+      run: |
+        if [ "$(git ls-remote origin refs/heads/master | cut -f1)" != "$GITHUB_SHA" ]; then
+          echo "master has moved on, the newer run owns the badge"
+          exit 0
+        fi
+        if [ "$RESULT" = passing ]; then color=brightgreen; else color=red; fi
+        .github/scripts/update_badge.sh tests "$RESULT" "$color"
