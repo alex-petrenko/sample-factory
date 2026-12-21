@@ -7,31 +7,43 @@ Versions 2.1.2 and 2.1.3 were never published to PyPI, their changes are include
 
 New features:
 
-* Export trained models to ONNX (`sample_factory.export_onnx`)
-* PettingZoo Parallel API support and action masking, see [action masking](https://www.samplefactory.dev/07-advanced-topics/action-masking/)
-* NetHack integration (`pip install sample-factory[nethack]`, NLE 1.0)
-* Fast evaluation with async sampling (e.g. `sf_examples.mujoco.fast_eval_mujoco`)
-* Log `env_steps` as the x-axis in Weights & Biases, `--wandb_dir` to set the W&B directory
-* MuJoCo works on Apple Silicon (requires `mujoco>=3.0`)
-* Windows support for training
+* Export trained models to ONNX (`sample_factory.export_onnx`) (@nkzawa, #306)
+* PettingZoo Parallel API support and action masking, see [action masking](https://www.samplefactory.dev/07-advanced-topics/action-masking/) (@nkzawa, #305)
+* NetHack integration, upgraded to NLE 1.0 so it installs with `pip install sample-factory[nethack]` (@BartekCupial, #289, #321)
+* Fast evaluation with async sampling, e.g. `sf_examples.mujoco.fast_eval_mujoco` (@BartekCupial, #288)
+* Weights & Biases charts now use env steps as the x-axis (previously W&B's internal logging step counter) (@BartekCupial, #307)
+* `--wandb_dir` to choose where W&B writes its local files (previously always `./wandb`) (@fabioseel, #308)
+* Windows support for training (@Ivan-267, #298)
+* MuJoCo works on Apple Silicon (requires `mujoco>=3.0`) (#340)
 
 Fixes:
 
-* Action masks are now applied in the learner too: PPO ratio, KL and exploration losses were computed with the unmasked policy
-* Load checkpoints saved before the 2022 model refactors (e.g. older pretrained models on the HuggingFace Hub)
-* Shell command injection via `video_name` (e.g. from a downloaded `config.json`)
-* Training hung forever if the environment failed to start in a subprocess
-* Deterministic (argmax) actions for tuple action spaces with batch size > 1
-* V-trace fix, advantage summaries were never logged, `--train_for_seconds` was ignored
-* PyTorch 2.6+ compatibility (checkpoint loading)
-* Recording videos: missing terminal frames, `FileExistsError` in multi-agent Doom
-* `enjoy` scripts returned a non-zero exit code on success
+* Action masks are now also applied in the learner: the PPO ratio, KL and exploration losses were computed with the unmasked policy (@olivia3395, #342)
+* Load checkpoints saved before the 2022 model refactors, e.g. older pretrained models on the HuggingFace Hub (@sramireddy2, #338)
+* Shell command injection via `video_name`, e.g. from a downloaded `config.json` (#337)
+* Training hung forever if the environment failed to start in a subprocess (#340)
+* Deterministic (argmax) actions for tuple action spaces with batch size > 1 (@Sivadheeraj5356, #339)
+* V-trace fix (@alex404, #286), advantage summaries were never logged (@danielpalenicek, #332)
+* `--train_for_seconds` was ignored (@lmBored, #330)
+* PyTorch 2.6+ compatibility when loading checkpoints (@lychanl, #318)
+* Recording videos: missing terminal frames (@tandede, #336), `FileExistsError` in multi-agent Doom (@lmBored, #324)
+* Separate actor/critic weights with RNNs (`PackedSequence`) (@BartekCupial, #290)
+* Example env resources (fonts) found regardless of the working directory (@im-ant)
+* Dict observation space check (@alex404, #275)
+* `enjoy` scripts returned a non-zero exit code on success (#340)
+* Docs fixes (@paLeziart, #272; @klyuchnikova-ana, #291; @mitkozh, #328; @tandede, #343)
 
 Dependency changes:
 
 * `mujoco>=3.0,<5`. Note: Swimmer-v4 from `gymnasium<1.0` doesn't work with mujoco 3+
 * `pettingzoo` extra no longer pulls `pettingzoo[classic]` (which failed to build), `onnx` extra includes `onnxscript`
 * `envpool<0.9` (newer versions dropped the MuJoCo v4 environments)
+
+Thank you to everyone who contributed to this release: Bartek Cupiał (@BartekCupial), Naoyuki (@nkzawa),
+Sacha Sokoloski (@alex404), Fabio Seel (@fabioseel), Khoi (@lmBored), Yuyao Wang (@olivia3395),
+Shashank Ramireddy (@sramireddy2), Siva dheeraj (@Sivadheeraj5356), Zhewen Tan (@tandede),
+Daniel Palenicek (@danielpalenicek), Anthony Chen (@im-ant), Pierre-Alexandre Leziart (@paLeziart),
+Dimitar Zhekov (@mitkozh), @Ivan-267, @lychanl, @klyuchnikova-ana!
 
 ##### v2.1.1
 
