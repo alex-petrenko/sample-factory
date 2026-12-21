@@ -24,9 +24,9 @@ It assumes that the observations are available in one large tensor that we can d
 for processing.
 
 For GPU-accelerated environments we can sample thousands of observations in a single tensor that is already on GPU
-and thus achieve the maximum possible throughput. It is common that batched mode is used with a single
-rollout worker `--num_workers=1` and a single inference worker `--num_inference_workers=1` and the
-parallelization of environment simulation is handled by the environment itself.
+and thus achieve the maximum possible throughput. Batched mode commonly uses one rollout worker
+(`--num_workers=1`) and one inference worker per policy (`--policy_workers_per_policy=1`).
+The environment itself handles parallel simulation.
 
 Although PBT can be used with batched sampling, we do not support controlling individual agents with different policies
 in this mode.
