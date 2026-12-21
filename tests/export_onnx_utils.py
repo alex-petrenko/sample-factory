@@ -59,7 +59,7 @@ def check_export_onnx(cfg: Config) -> None:
     check_onnx_model(filename)
 
     env = make_env(cfg)
-    model = create_onnx_exporter(cfg, env, enable_jit=True)
+    model = create_onnx_exporter(cfg, env)
     ort_session = onnxruntime.InferenceSession(filename, providers=["CPUExecutionProvider"])
 
     if cfg.use_rnn:

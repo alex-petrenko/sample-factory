@@ -18,13 +18,9 @@ class TestRMS:
         shape: Tuple,
         norm_only: bool,
         data: Optional[Tensor] = None,
-        use_jit: bool = False,
     ):
         normalizer = RunningMeanStdInPlace(shape, norm_only=norm_only)
         assert normalizer.input_shape == shape
-
-        if use_jit:
-            normalizer = torch.jit.script(normalizer)
 
         # generate some non-normally distributed data
         if data is None:
@@ -63,6 +59,3 @@ class TestRMS:
             norm_only=False,
             data=torch.tensor([0.0] * 999 + [1e4]).unsqueeze_(1),
         )
-
-    def test_jit(self):
-        self.test_rms_sanity(batch_size=10, shape=(1,), norm_only=False, use_jit=True)

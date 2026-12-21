@@ -243,17 +243,17 @@ class ChaoticDwarvenGPT5(Encoder):
         self.use_prev_action = cfg.use_prev_action
 
         screen_shape = obs_space["screen_image"].shape
-        self.screen_encoder = torch.jit.script(ScreenEncoder(screen_shape))
+        self.screen_encoder = ScreenEncoder(screen_shape)
 
         # top and bottom encoders
         if self.use_tty_only:
             self.topline_encoder = TopLineEncoder()
-            self.bottomline_encoder = torch.jit.script(BottomLinesEncoder())
+            self.bottomline_encoder = BottomLinesEncoder()
             topline_shape = (obs_space["tty_chars"].shape[1],)
             bottomline_shape = (2 * obs_space["tty_chars"].shape[1],)
         else:
-            self.topline_encoder = torch.jit.script(MessageEncoder())
-            self.bottomline_encoder = torch.jit.script(BLStatsEncoder())
+            self.topline_encoder = MessageEncoder()
+            self.bottomline_encoder = BLStatsEncoder()
             topline_shape = obs_space["message"].shape
             bottomline_shape = obs_space["blstats"].shape
 

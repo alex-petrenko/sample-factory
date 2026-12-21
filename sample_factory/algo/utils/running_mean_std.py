@@ -10,7 +10,6 @@ import gymnasium as gym
 import torch
 import torch.nn as nn
 from torch import Tensor
-from torch.jit import RecursiveScriptModule, ScriptModule
 
 from sample_factory.utils.utils import log
 
@@ -47,7 +46,6 @@ class RunningMeanStdInPlace(nn.Module):
         self.register_buffer("count", torch.ones([1], dtype=torch.float64))
 
     @staticmethod
-    @torch.jit.script
     def _update_mean_var_count_from_moments(
         mean: Tensor, var: Tensor, count: Tensor, batch_mean: Tensor, batch_var: Tensor, batch_count: int
     ):
@@ -136,7 +134,7 @@ class RunningMeanStdDictInPlace(nn.Module):
             module(x[k])
 
 
-def running_mean_std_summaries(running_mean_std_module: Union[nn.Module, ScriptModule, RecursiveScriptModule]):
+def running_mean_std_summaries(running_mean_std_module: nn.Module):
     m = running_mean_std_module
     res = dict()
 
