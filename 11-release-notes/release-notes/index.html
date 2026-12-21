@@ -2353,6 +2353,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#v221" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v2.2.1
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#v220" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2694,6 +2705,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#v221" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v2.2.1
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#v220" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2868,6 +2890,13 @@
 
 
 <h1 id="recent-releases">Recent releases<a class="headerlink" href="#recent-releases" title="Permanent link">&para;</a></h1>
+<h5 id="v221">v2.2.1<a class="headerlink" href="#v221" title="Permanent link">&para;</a></h5>
+<ul>
+<li>Support PyTorch 2.16, which removed <code>torch.jit.script</code>. With 2.2.0 the training code fails to import on fresh installs on Python 3.11+, where pip picks torch 2.16 (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/squidfunk/mkdocs-material/issues/355" title="GitHub Issue: squidfunk/mkdocs-material #355">#355</a>)</li>
+<li>Faster advantage (GAE) computation: 2-2.7x faster than the previous TorchScript version on CPU (<a class="magiclink magiclink-github magiclink-issue" href="https://github.com/squidfunk/mkdocs-material/issues/355" title="GitHub Issue: squidfunk/mkdocs-material #355">#355</a>)</li>
+<li>Documentation fixes: custom actor-critic model template (<a class="magiclink magiclink-github magiclink-mention" href="https://github.com/tandede" title="GitHub User: tandede">@tandede</a>, <a class="magiclink magiclink-github magiclink-issue" href="https://github.com/squidfunk/mkdocs-material/issues/353" title="GitHub Issue: squidfunk/mkdocs-material #353">#353</a>), EnvPool launcher example (<a class="magiclink magiclink-github magiclink-mention" href="https://github.com/tandede" title="GitHub User: tandede">@tandede</a>, <a class="magiclink magiclink-github magiclink-issue" href="https://github.com/squidfunk/mkdocs-material/issues/354" title="GitHub Issue: squidfunk/mkdocs-material #354">#354</a>),
+  inference worker flag in the batched sampling guide (<a class="magiclink magiclink-github magiclink-mention" href="https://github.com/tandede" title="GitHub User: tandede">@tandede</a>, <a class="magiclink magiclink-github magiclink-issue" href="https://github.com/squidfunk/mkdocs-material/issues/352" title="GitHub Issue: squidfunk/mkdocs-material #352">#352</a>), contribution guide branch names (<a class="magiclink magiclink-github magiclink-mention" href="https://github.com/tandede" title="GitHub User: tandede">@tandede</a>, <a class="magiclink magiclink-github magiclink-issue" href="https://github.com/squidfunk/mkdocs-material/issues/348" title="GitHub Issue: squidfunk/mkdocs-material #348">#348</a>)</li>
+</ul>
 <h5 id="v220">v2.2.0<a class="headerlink" href="#v220" title="Permanent link">&para;</a></h5>
 <p>Requires Python 3.10+ (tested on 3.10 and 3.11, Linux and macOS incl. Apple Silicon).
 Versions 2.1.2 and 2.1.3 were never published to PyPI, their changes are included here.</p>
@@ -3021,7 +3050,7 @@ Otherwise numerical instabilities can occur in certain environments, especially 
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 16, 2026 22:21:16 UTC">December 16, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 21, 2026 05:58:19 UTC">December 21, 2026</span>
   </span>
 
     
