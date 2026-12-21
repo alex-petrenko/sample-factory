@@ -1,5 +1,12 @@
 # Recent releases
 
+##### v2.2.1
+
+* Support PyTorch 2.16, which removed `torch.jit.script`. With 2.2.0 the training code fails to import on fresh installs on Python 3.11+, where pip picks torch 2.16 (#355)
+* Faster advantage (GAE) computation: 2-2.7x faster than the previous TorchScript version on CPU (#355)
+* Documentation fixes: custom actor-critic model template (@tandede, #353), EnvPool launcher example (@tandede, #354),
+  inference worker flag in the batched sampling guide (@tandede, #352), contribution guide branch names (@tandede, #348)
+
 ##### v2.2.0
 
 Requires Python 3.10+ (tested on 3.10 and 3.11, Linux and macOS incl. Apple Silicon).
