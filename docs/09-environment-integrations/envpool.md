@@ -26,10 +26,10 @@ To visualize the training results, use the `enjoy_envpool_atari` script:
 python -m sf_examples.envpool.atari.enjoy_envpool_atari --algo=APPO --env=atari_breakout --experiment="Experiment Name"
 ```
 
-Multiple experiments can be run in parallel with the launcher module. `atari_envs` is an example launcher script that runs atari envs with 4 seeds. 
+The `mujoco_envpool` launcher example runs nine MuJoCo environments with three seeds each. Install the MuJoCo and EnvPool dependencies listed above and set up [Weights & Biases](../05-monitoring/wandb.md) before starting the sweep.
 
 ```
-python -m sample_factory.launcher.run --run=sf_examples.envpool.atari.experiments.atari_envs --backend=processes --max_parallel=8  --pause_between=1 --experiments_per_gpu=10000 --num_gpus=1
+python -m sample_factory.launcher.run --run=sf_examples.envpool.mujoco.experiments.mujoco_envpool --backend=processes --max_parallel=2 --experiments_per_gpu=2 --num_gpus=1
 ```
 
 ### Reports
