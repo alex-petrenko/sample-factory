@@ -36,8 +36,7 @@ class CustomConvEncoder(Encoder):
         conv_filters = [[input_channels, 32, 2, 1], [32, 64, 2, 1], [64, 128, 2, 1]]
         activation = nonlinearity(self.cfg)
         extra_mlp_layers = cfg.encoder_conv_mlp_layers
-        enc = ConvEncoderImpl(main_obs_space.shape, conv_filters, extra_mlp_layers, activation)
-        self.enc = torch.jit.script(enc)
+        self.enc = ConvEncoderImpl(main_obs_space.shape, conv_filters, extra_mlp_layers, activation)
         self.encoder_out_size = calc_num_elements(self.enc, main_obs_space.shape)
 
     def get_out_size(self):

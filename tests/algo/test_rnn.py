@@ -52,7 +52,7 @@ class TestPackedSequences:
     @pytest.mark.parametrize("N", [64])
     @pytest.mark.parametrize("D", [42])
     @pytest.mark.parametrize("random_dones", [True, False])
-    @pytest.mark.parametrize("norm_tolerance", [9e-6])
+    @pytest.mark.parametrize("norm_tolerance", [2e-5])  # float32 accumulation error, ~1.2e-5 with torch 2.16
     def test_full_with_larger_param(self, T, N, D, random_dones, norm_tolerance):
         self.check_packed_version_matching_loopy_version(T, N, D, random_dones, norm_tolerance)
 
