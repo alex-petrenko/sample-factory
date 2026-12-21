@@ -54,20 +54,17 @@ def calculate_discounted_sum_torch(
     """
     Computing cumulative sum (of something) for the trajectory, taking episode termination into consideration.
     """
-    if x_last is None:
-        x_last = x[-1].clone().fill_(0.0)
+    # Coefficient of the next step's cumulative sum, computed for all steps at once so that the sequential loop
+    # below is a single fused op per step. Do not discount invalid steps so we can entirely skip a part of the
+    # trajectory (x should be already multiplied by valids), and do not bootstrap across episode boundaries.
+    coeffs = ((discount * valids + (1 - valids)) * (1.0 - dones)).contiguous()
+    x = x.contiguous()
 
-    cumulative = x_last
-
-    discounted_sum = torch.zeros_like(x)
-    i = len(x) - 1
-    while i >= 0:
-        # do not discount invalid steps so we can entirely skip a part of the trajectory
-        # x should be already multiplied by valids
-        discount_valid = discount * valids[i] + (1 - valids[i])
-        cumulative = x[i] + discount_valid * cumulative * (1.0 - dones[i])
+    discounted_sum = torch.empty_like(x)
+    cumulative = torch.zeros_like(x[-1]) if x_last is None else x_last
+    for i in range(len(x) - 1, -1, -1):
+        cumulative = torch.addcmul(x[i], coeffs[i], cumulative)
         discounted_sum[i] = cumulative
-        i -= 1
 
     return discounted_sum
 
