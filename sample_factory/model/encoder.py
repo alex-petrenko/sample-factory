@@ -75,8 +75,6 @@ class MlpEncoder(Encoder):
 
         mlp_layers: List[int] = cfg.encoder_mlp_layers
         self.mlp_head = create_mlp(mlp_layers, obs_space.shape[0], nonlinearity(cfg))
-        if len(mlp_layers) > 0:
-            self.mlp_head = torch.jit.script(self.mlp_head)
         self.encoder_out_size = calc_num_elements(self.mlp_head, obs_space.shape)
 
     def forward(self, obs: Tensor):
@@ -90,8 +88,7 @@ class MlpEncoder(Encoder):
 class ConvEncoderImpl(nn.Module):
     """
     After we parse all the configuration and figure out the exact architecture of the model,
-    we devote a separate module to it to be able to use torch.jit.script (hopefully benefit from some layer
-    fusion).
+    we devote a separate module to it.
     """
 
     def __init__(self, obs_shape: AttrDict, conv_filters: List, extra_mlp_layers: List[int], activation: nn.Module):
@@ -137,8 +134,7 @@ class ConvEncoder(Encoder):
 
         activation = nonlinearity(self.cfg)
         extra_mlp_layers: List[int] = cfg.encoder_conv_mlp_layers
-        enc = ConvEncoderImpl(obs_space.shape, conv_filters, extra_mlp_layers, activation)
-        self.enc = torch.jit.script(enc)
+        self.enc = ConvEncoderImpl(obs_space.shape, conv_filters, extra_mlp_layers, activation)
 
         self.encoder_out_size = calc_num_elements(self.enc, obs_space.shape)
         log.debug(f"Conv encoder output size: {self.encoder_out_size}")
@@ -206,8 +202,6 @@ class ResnetEncoder(Encoder):
         log.debug(f"Convolutional layer output size: {self.conv_head_out_size}")
 
         self.mlp_layers = create_mlp(cfg.encoder_conv_mlp_layers, self.conv_head_out_size, activation)
-
-        # should we do torch.jit here?
 
         self.encoder_out_size = calc_num_elements(self.mlp_layers, (self.conv_head_out_size,))
 

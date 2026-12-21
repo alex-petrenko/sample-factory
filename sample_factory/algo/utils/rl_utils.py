@@ -48,7 +48,6 @@ def samples_per_trajectory(trajectory: TensorDict) -> int:
     return batch * rollout
 
 
-@torch.jit.script
 def calculate_discounted_sum_torch(
     x: Tensor, dones: Tensor, valids: Tensor, discount: float, x_last: Optional[Tensor] = None
 ) -> Tensor:
@@ -74,7 +73,6 @@ def calculate_discounted_sum_torch(
 
 
 # noinspection NonAsciiCharacters
-@torch.jit.script
 def gae_advantages(rewards: Tensor, dones: Tensor, values: Tensor, valids: Tensor, γ: float, λ: float) -> Tensor:
     rewards = rewards.transpose(0, 1)  # [E, T] -> [T, E]
     dones = dones.transpose(0, 1).float()  # [E, T] -> [T, E]
