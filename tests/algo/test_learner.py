@@ -166,3 +166,59 @@ class TestValidMasks:
         assert torch.allclose(res.exploration_loss, invalid_res.exploration_loss, atol=atol, rtol=rtol)
         assert torch.allclose(res.kl_loss, invalid_res.kl_loss, atol=atol, rtol=rtol)
         assert torch.allclose(res.value_loss, invalid_res.value_loss, atol=atol, rtol=rtol)
+
+
+@pytest.mark.skipif(not mujoco_available(), reason="mujoco not installed or not available on this machine")
+class TestLrScheduleResume:
+    @pytest.fixture(scope="class", autouse=True)
+    def register_mujoco_fixture(self):
+        register_mujoco_components()
+
+    @staticmethod
+    def _make_learner(cfg) -> Learner:
+        tmp_env = make_env_func_batched(cfg, env_config=None)
+        env_info = extract_env_info(tmp_env, cfg)
+        tmp_env.close()
+
+        policy_id = 0
+        policy_versions = torch.zeros([cfg.num_policies], dtype=torch.int32)
+        param_server = ParameterServer(policy_id, policy_versions, cfg.serial_mode)
+        learner = Learner(cfg, env_info, policy_versions, policy_id, param_server)
+        learner.init()
+        return learner
+
+    def test_linear_decay_continues_after_resume(self, tmp_path):
+        cfg = parse_mujoco_cfg(
+            argv=["--env=mujoco_humanoid", "--experiment=test_lr_schedule_resume", f"--train_dir={tmp_path}"]
+        )
+        cfg.device = "cpu"
+        cfg.serial_mode = True
+        cfg.lr_schedule = "linear_decay"
+        cfg.learning_rate = 1e-3
+        cfg.batch_size = 32
+        cfg.num_epochs = 2
+        cfg.train_for_env_steps = 100 * cfg.batch_size
+        num_updates = cfg.train_for_env_steps // cfg.batch_size * cfg.num_epochs
+
+        learner = self._make_learner(cfg)
+
+        # simulate the first half of the training session
+        steps_before_restart = num_updates // 2
+        for _ in range(steps_before_restart):
+            # noinspection PyProtectedMember
+            learner._after_optimizer_step()
+            learner.curr_lr = learner.lr_scheduler.update(learner.curr_lr, [])
+
+        assert learner.curr_lr == pytest.approx(cfg.learning_rate / 2)
+        assert learner.save()
+
+        # the restarted learner loads the checkpoint and must continue the schedule where it left off
+        resumed_learner = self._make_learner(cfg)
+        assert resumed_learner.train_step == steps_before_restart
+        assert resumed_learner.curr_lr == pytest.approx(cfg.learning_rate / 2)
+
+        # noinspection PyProtectedMember
+        resumed_learner._after_optimizer_step()
+        resumed_lr = resumed_learner.lr_scheduler.update(resumed_learner.curr_lr, [])
+        expected_lr = cfg.learning_rate * (1 - (steps_before_restart + 1) / num_updates)
+        assert resumed_lr == pytest.approx(expected_lr)
