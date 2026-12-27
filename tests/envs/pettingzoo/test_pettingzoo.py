@@ -1,10 +1,14 @@
 import shutil
 from os.path import isdir
 
+import gymnasium as gym
+import numpy as np
 import pytest
+from pettingzoo import ParallelEnv
 
 from sample_factory.algo.utils.context import reset_global_context
 from sample_factory.algo.utils.misc import ExperimentStatus
+from sample_factory.envs.pettingzoo_envs import PettingZooParallelEnv
 from sample_factory.train import run_rl
 from sample_factory.utils.utils import log
 from sf_examples.train_pettingzoo_env import make_pettingzoo_env, parse_custom_args, register_custom_components
@@ -74,3 +78,63 @@ class TestPettingZooEnv:
     @pytest.mark.parametrize("batched_sampling", [False, True])
     def test_basic_envs(self, batched_sampling):
         self._run_test_env(batched_sampling=batched_sampling)
+
+
+class _AgentLeavesEarlyEnv(ParallelEnv):
+    """Two agents, "b" terminates on the first step and is removed from the env, "a" terminates on the third step."""
+
+    metadata = {"name": "agent_leaves_early"}
+    render_mode = None
+
+    def __init__(self):
+        self.possible_agents = ["a", "b"]
+        self.agents = []
+
+    def observation_space(self, agent):
+        return gym.spaces.Box(-1.0, 1.0, (2,), np.float32)
+
+    def action_space(self, agent):
+        return gym.spaces.Discrete(2)
+
+    def reset(self, seed=None, options=None):
+        self.agents = list(self.possible_agents)
+        self.num_steps = 0
+        return {a: np.zeros(2, np.float32) for a in self.agents}, {a: {} for a in self.agents}
+
+    def step(self, actions):
+        self.num_steps += 1
+        obs = {a: np.full(2, self.num_steps / 10, np.float32) for a in self.agents}
+        rewards = {a: 1.0 if a == "b" else 0.5 for a in self.agents}
+        terminations = {a: a == "b" or self.num_steps == 3 for a in self.agents}
+        truncations = {a: False for a in self.agents}
+        infos = {a: {} for a in self.agents}
+        self.agents = [a for a in self.agents if not terminations[a]]
+        return obs, rewards, terminations, truncations, infos
+
+
+def test_parallel_env_agent_leaves_early():
+    env = PettingZooParallelEnv(_AgentLeavesEarlyEnv())
+    env.reset()
+
+    # "b" leaves the episode: its last reward and termination are passed through
+    _, rewards, terminations, truncations, infos = env.step([0, 0])
+    assert rewards == [0.5, 1.0]
+    assert terminations == [False, True]
+    assert truncations == [False, False]
+    assert infos[1].get("is_active", True)
+
+    # "b" is no longer in the env: it is inactive, keeps its last observation and gets a zero reward
+    # and no new episode boundary
+    obs, rewards, terminations, truncations, infos = env.step([0, 0])
+    np.testing.assert_array_equal(obs[1], np.full(2, 0.1, np.float32))
+    assert rewards == [0.5, 0.0]
+    assert terminations == [False, False]
+    assert truncations == [False, False]
+    assert not infos[1]["is_active"]
+
+    # "a" ends the episode, the env resets and "b" is active again
+    _, rewards, terminations, truncations, infos = env.step([0, 0])
+    assert rewards == [0.5, 0.0]
+    assert terminations == [True, False]
+    assert truncations == [False, False]
+    assert infos[1].get("is_active", True)

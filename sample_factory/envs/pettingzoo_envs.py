@@ -24,6 +24,7 @@ class PettingZooParallelEnv(gym.Env):
     def reset(self, **kwargs):
         obs, infos = self.env.reset(**kwargs)
         obs = [normalize_observation(obs.get(a)) for a in self.env.possible_agents]
+        self.last_obs = obs
         infos = [infos[a] if a in infos else dict(is_active=False) for a in self.env.possible_agents]
         return obs, infos
 
@@ -34,10 +35,14 @@ class PettingZooParallelEnv(gym.Env):
         if not self.env.agents:
             obs, infos = self.env.reset()
 
-        obs = [normalize_observation(obs.get(a)) for a in self.env.possible_agents]
-        rewards = [rewards.get(a) for a in self.env.possible_agents]
-        terminations = [terminations.get(a) for a in self.env.possible_agents]
-        truncations = [truncations.get(a) for a in self.env.possible_agents]
+        # agents that already left the episode are absent from these dicts, they are reported as inactive below
+        obs = [
+            normalize_observation(obs[a]) if a in obs else o for a, o in zip(self.env.possible_agents, self.last_obs)
+        ]
+        self.last_obs = obs
+        rewards = [rewards.get(a, 0.0) for a in self.env.possible_agents]
+        terminations = [terminations.get(a, False) for a in self.env.possible_agents]
+        truncations = [truncations.get(a, False) for a in self.env.possible_agents]
         infos = [normalize_info(infos[a], a) if a in infos else dict(is_active=False) for a in self.env.possible_agents]
         return obs, rewards, terminations, truncations, infos
 
