@@ -396,17 +396,23 @@ class MaxAndSkipEnv(gym.Wrapper):
         total_reward = 0.0
         info = {}
         terminated = truncated = False
+        obs = None
+        num_buffered = 0
         for i in range(self._skip):
             obs, reward, terminated, truncated, info = self.env.step(action)
-            if i == self._skip - 2:
-                self._obs_buffer[0] = obs
-            if i == self._skip - 1:
-                self._obs_buffer[1] = obs
             total_reward += reward
-            if terminated | truncated:
+            if terminated or truncated or i == self._skip - 1:
                 break
-        # Note that the observation on the done=True frame doesn't matter
-        max_frame = self._obs_buffer.max(axis=0)
+            # The next step may truncate the repeat or reuse the same frame array.
+            if obs is not None and np.size(obs):
+                self._obs_buffer[num_buffered % 2] = obs
+                num_buffered += 1
+
+        # Pool the final observation directly to avoid an extra frame copy.
+        if obs is not None and np.size(obs):
+            max_frame = np.maximum(self._obs_buffer[(num_buffered - 1) % 2], obs) if num_buffered else obs.copy()
+        else:
+            max_frame = self._obs_buffer[:num_buffered].max(axis=0) if num_buffered else None
 
         return max_frame, total_reward, terminated, truncated, info
 

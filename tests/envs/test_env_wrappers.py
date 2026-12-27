@@ -5,7 +5,7 @@ import gymnasium as gym
 import numpy as np
 import pytest
 
-from sample_factory.envs.env_wrappers import RecordingWrapper
+from sample_factory.envs.env_wrappers import MaxAndSkipEnv, RecordingWrapper
 
 
 class _FrameSequenceEnv(gym.Env):
@@ -20,6 +20,38 @@ class _FrameSequenceEnv(gym.Env):
 
     def step(self, action):
         return next(self._observations), 1.0, False, False, {}
+
+
+@pytest.mark.parametrize("remaining, expected", [(1, 60), (2, 60), (3, 40), (4, 40)])
+def test_max_and_skip_pools_only_current_frames_on_truncation(remaining, expected):
+    # Bright frames from the first action must not leak into the final observation.
+    frames = [np.full((2, 2, 3), value, dtype=np.uint8) for value in [255] * 4 + [60, 10, 40, 20]]
+    env = MaxAndSkipEnv(gym.wrappers.TimeLimit(_FrameSequenceEnv(frames), max_episode_steps=4 + remaining), skip=4)
+    env.reset()
+    env.step(0)
+
+    obs, reward, terminated, truncated, _ = env.step(1)
+
+    np.testing.assert_array_equal(obs, np.full_like(frames[0], expected))
+    assert reward == remaining
+    assert truncated and not terminated
+
+
+@pytest.mark.parametrize("remaining", [0, 1, 2])
+def test_max_and_skip_handles_missing_final_frame(remaining):
+    frames = [np.full((2, 2, 3), value, dtype=np.uint8) for value in [255] * 4 + [60, 10][:remaining]]
+    env = MaxAndSkipEnv(gym.wrappers.TimeLimit(_FrameSequenceEnv(frames + [None]), max_episode_steps=5 + remaining))
+    env.reset()
+    env.step(0)
+
+    obs, reward, terminated, truncated, _ = env.step(1)
+
+    if remaining:
+        np.testing.assert_array_equal(obs, frames[4])
+    else:
+        assert obs is None
+    assert reward == remaining + 1
+    assert truncated and not terminated
 
 
 @pytest.mark.parametrize("missing_frame", [None, np.empty((0, 0, 3), dtype=np.uint8)])
