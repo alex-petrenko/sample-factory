@@ -253,22 +253,15 @@ class SequentialVectorizeWrapper(Wrapper, TrainingInfoInterface, RewardShapingIn
 
         self.obs = self.rew = self.terminated = self.truncated = self.infos = None
 
-        self.training_info_interfaces: Optional[List[TrainingInfoInterface]] = []
-        self.reward_shaping_interfaces: Optional[List[RewardShapingInterface]] = []
-        for env in envs:
-            env_train_info = find_training_info_interface(env)
-            if env_train_info is None:
-                self.training_info_interfaces = None
-                break
-            else:
-                self.training_info_interfaces.append(env_train_info)
-
-            env_rew_shaping = find_wrapper_interface(env, RewardShapingInterface)
-            if env_rew_shaping is None:
-                self.reward_shaping_interfaces = None
-                break
-            else:
-                self.reward_shaping_interfaces.append(env_rew_shaping)
+        # each interface is used only if every env implements it, independently of the other one
+        train_infos = [find_training_info_interface(env) for env in envs]
+        self.training_info_interfaces: Optional[List[TrainingInfoInterface]] = (
+            None if any(i is None for i in train_infos) else train_infos
+        )
+        rew_shapings = [find_wrapper_interface(env, RewardShapingInterface) for env in envs]
+        self.reward_shaping_interfaces: Optional[List[RewardShapingInterface]] = (
+            None if any(i is None for i in rew_shapings) else rew_shapings
+        )
 
     def reset(self, **kwargs) -> Tuple[Dict, List[Dict]]:
         infos = []
