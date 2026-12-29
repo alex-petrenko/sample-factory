@@ -74,7 +74,7 @@ both in seconds.
 This is perhaps the most useful section of metrics, many parameters can be used to debug RL training issues.
 Metrics are listed and explained below in the alphabetical order in which they appear in Tensorboard.
 
-<img src="https://github.com/alex-petrenko/sf_assets/blob/main/docs/metrics/p1.png?raw=true" alt="Tensorboard train metrics page 1">
+<img src="https://alex-petrenko.github.io/sf_assets/docs/metrics/p1.png" alt="Tensorboard train metrics page 1">
 
 * `train/actual_lr` - the actual learning rate used by the learner, which can be different from the configuration
 parameter if the adaptive learning rate is enabled.
@@ -92,7 +92,7 @@ of the policy on the learner. This value growing or spiking is often concerning 
 * `train/kl_divergence_max` - max KL value in the whole minibatch.
 * `train/kl_loss` - value of the KL loss (if any). See `--kl_loss_coeff` argument for more details.
 
-<img src="https://github.com/alex-petrenko/sf_assets/blob/main/docs/metrics/p2.png?raw=true" alt="Tensorboard train metrics page 2">
+<img src="https://alex-petrenko.github.io/sf_assets/docs/metrics/p2.png" alt="Tensorboard train metrics page 2">
 
 * `train/loss` - the total loss function value.
 * `train/lr` - the learning rate used by the learner (can be changed by PBT algorithm even if there is no lr scheduler).
@@ -109,7 +109,7 @@ when `--normalize_input` is enabled.
 * `train/ratio_max`, `train/ratio_mean`, `train/ratio_min` - action probability ratio between the latest policy and the policy
 that collected the experience. Min/max/mean are across the minibatch.
 
-<img src="https://github.com/alex-petrenko/sf_assets/blob/main/docs/metrics/p3.png?raw=true" alt="Tensorboard train metrics page 3">
+<img src="https://alex-petrenko.github.io/sf_assets/docs/metrics/p3.png" alt="Tensorboard train metrics page 3">
 
 * `train/returns_running_mean`, `train/returns_running_std` - the running mean and standard deviation of bootstrapped
 discounted returns, reported when `--normalize_returns` is enabled.

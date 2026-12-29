@@ -188,4 +188,4 @@ python -m sf_examples.isaacgym_examples.train_isaacgym --env=Ant --experiment=ig
 
 we get the following report which can be explored to find hotspots in different parts of the code: 
 
-<img src="https://github.com/alex-petrenko/sf_assets/blob/main/docs/prof.png?raw=true" alt="yappi profiling view">
+<img src="https://alex-petrenko.github.io/sf_assets/docs/prof.png" alt="yappi profiling view">
