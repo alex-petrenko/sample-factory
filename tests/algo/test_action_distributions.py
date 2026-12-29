@@ -302,3 +302,13 @@ def test_symmetric_kl_with_uniform_prior_respects_action_mask(mask_dtype):
 
     # zero for a policy that is uniform over the valid actions (row 1 only puts a large logit on a masked action)
     assert abs(masked_kl[1].item()) < 1e-5
+
+
+@pytest.mark.parametrize("mask_dtype", [torch.int8, torch.float32, torch.bool])
+def test_gumbel_respects_action_mask_with_negative_logits(mask_dtype):
+    # Each row has just one legal action. A masked score of zero would beat the negative scores.
+    logits = torch.tensor([[1.0, -100.0, 2.0], [-100.0, 1.0, 2.0]])
+    mask = torch.tensor([[0, 1, 0], [1, 0, 0]], dtype=mask_dtype)
+    distribution = get_action_distribution(gym.spaces.Discrete(3), logits, mask)
+
+    torch.testing.assert_close(distribution.sample_gumbel(), torch.tensor([1, 0]))
