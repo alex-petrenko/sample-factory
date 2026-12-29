@@ -5,7 +5,7 @@ RL system requires a rather sophisticated architecture. This document describes 
 
 The following diagram shows the main components of the system and the data flow between them. Please see sections below for more details.
 
-<img src="https://github.com/alex-petrenko/sf_assets/blob/main/docs/arch/arch_diag.png?raw=true" alt="Architecture Diagram" width="1280">
+<img src="https://alex-petrenko.github.io/sf_assets/docs/arch/arch_diag.png" alt="Architecture Diagram" width="1280">
 
 ## High-level design
 
