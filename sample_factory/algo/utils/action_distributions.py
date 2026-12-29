@@ -126,11 +126,10 @@ class CategoricalActionDistribution:
         return self.log_p
 
     def sample_gumbel(self):
-        probs = self.raw_logits - torch.empty_like(self.raw_logits).exponential_().log_()
+        scores = self.raw_logits - torch.empty_like(self.raw_logits).exponential_().log_()
         if self.action_mask is not None:
-            probs = probs * self.action_mask
-        sample = torch.argmax(probs, -1)
-        return sample
+            scores = scores.masked_fill(self.action_mask == 0, -torch.inf)
+        return torch.argmax(scores, dim=-1)
 
     def sample(self):
         probs = self.probs
