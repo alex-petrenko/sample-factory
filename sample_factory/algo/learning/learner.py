@@ -87,12 +87,7 @@ class KlAdaptiveSchedulerPerEpoch(KlAdaptiveScheduler):
 
 
 class LinearDecayScheduler(LearningRateScheduler):
-    """
-    Anneals the learning rate linearly from --learning_rate to 0 as the learner's env_steps approach
-    --train_for_env_steps. env_steps is counted the same way as for the stopping condition (including frameskip
-    if configured) and is restored from checkpoints, so the schedule ends with training and continues correctly
-    when training is resumed.
-    """
+    """Anneals the LR linearly to 0 by the end of training (env_steps counted like the stopping condition)."""
 
     def __init__(self, cfg):
         self.initial_lr = cfg.learning_rate

@@ -234,8 +234,7 @@ class TestLinearDecayFrameskip:
         cfg = parse_full_cfg(parser, argv)
         scheduler = get_lr_scheduler(cfg)
 
-        # the learner counts skipped frames as env steps only when summaries_use_frameskip=True,
-        # and training stops once env_steps exceed --train_for_env_steps
+        # env_steps as counted by the learner, training stops once they exceed --train_for_env_steps
         env_steps_per_batch = cfg.batch_size * (frameskip if summaries_use_frameskip else 1)
         env_steps, lrs = 0, []
         while env_steps <= cfg.train_for_env_steps:
@@ -244,5 +243,5 @@ class TestLinearDecayFrameskip:
 
         assert lrs[0] == cfg.learning_rate
         assert lrs[len(lrs) // 2] == pytest.approx(cfg.learning_rate / 2, rel=0.05)
-        assert lrs[-1 - cfg.num_epochs] > 0  # still learning one iteration before the end
+        assert lrs[-1 - cfg.num_epochs] > 0
         assert lrs[-1] == 0
