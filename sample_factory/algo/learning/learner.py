@@ -88,7 +88,10 @@ class KlAdaptiveSchedulerPerEpoch(KlAdaptiveScheduler):
 
 class LinearDecayScheduler(LearningRateScheduler):
     def __init__(self, cfg, train_step: int = 0):
-        num_updates = cfg.train_for_env_steps // cfg.batch_size * cfg.num_epochs
+        # train_for_env_steps includes skipped frames when summaries_use_frameskip=True (see Learner.env_steps),
+        # while batch_size is measured in samples
+        frameskip = cfg.env_frameskip if cfg.summaries_use_frameskip else 1
+        num_updates = cfg.train_for_env_steps // (cfg.batch_size * frameskip) * cfg.num_epochs
         self.linear_decay = LinearDecay([(0, cfg.learning_rate), (num_updates, 0)])
         # number of SGD steps made so far, non-zero when we resume training from a checkpoint
         self.step = train_step
