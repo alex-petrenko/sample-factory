@@ -196,31 +196,24 @@ class TestLrScheduleResume:
         cfg.lr_schedule = "linear_decay"
         cfg.learning_rate = 1e-3
         cfg.batch_size = 32
-        cfg.num_epochs = 2
         cfg.train_for_env_steps = 100 * cfg.batch_size
-        num_updates = cfg.train_for_env_steps // cfg.batch_size * cfg.num_epochs
 
         learner = self._make_learner(cfg)
 
         # simulate the first half of the training session
-        steps_before_restart = num_updates // 2
-        for _ in range(steps_before_restart):
-            # noinspection PyProtectedMember
-            learner._after_optimizer_step()
-            learner.curr_lr = learner.lr_scheduler.update(learner.curr_lr, [])
-
+        learner.env_steps = cfg.train_for_env_steps // 2
+        learner.curr_lr = learner.lr_scheduler.update(learner.curr_lr, [], learner.env_steps)
         assert learner.curr_lr == pytest.approx(cfg.learning_rate / 2)
         assert learner.save()
 
         # the restarted learner loads the checkpoint and must continue the schedule where it left off
         resumed_learner = self._make_learner(cfg)
-        assert resumed_learner.train_step == steps_before_restart
+        assert resumed_learner.env_steps == cfg.train_for_env_steps // 2
         assert resumed_learner.curr_lr == pytest.approx(cfg.learning_rate / 2)
 
-        # noinspection PyProtectedMember
-        resumed_learner._after_optimizer_step()
-        resumed_lr = resumed_learner.lr_scheduler.update(resumed_learner.curr_lr, [])
-        expected_lr = cfg.learning_rate * (1 - (steps_before_restart + 1) / num_updates)
+        resumed_learner.env_steps += cfg.batch_size
+        resumed_lr = resumed_learner.lr_scheduler.update(resumed_learner.curr_lr, [], resumed_learner.env_steps)
+        expected_lr = cfg.learning_rate * (1 - resumed_learner.env_steps / cfg.train_for_env_steps)
         assert resumed_lr == pytest.approx(expected_lr)
 
 
@@ -239,14 +232,17 @@ class TestLinearDecayFrameskip:
         ]
         parser, _ = parse_sf_args(argv)
         cfg = parse_full_cfg(parser, argv)
-
-        # the learner counts skipped frames as env steps only when summaries_use_frameskip=True
-        env_steps_per_batch = cfg.batch_size * (frameskip if summaries_use_frameskip else 1)
-        num_updates = cfg.train_for_env_steps // env_steps_per_batch * cfg.num_epochs
-
         scheduler = get_lr_scheduler(cfg)
-        lrs = [scheduler.update(cfg.learning_rate, []) for _ in range(num_updates)]
 
-        assert lrs[num_updates // 2 - 1] == pytest.approx(cfg.learning_rate / 2)
-        assert lrs[-2] > 0
+        # the learner counts skipped frames as env steps only when summaries_use_frameskip=True,
+        # and training stops once env_steps exceed --train_for_env_steps
+        env_steps_per_batch = cfg.batch_size * (frameskip if summaries_use_frameskip else 1)
+        env_steps, lrs = 0, []
+        while env_steps <= cfg.train_for_env_steps:
+            lrs.extend(scheduler.update(cfg.learning_rate, [], env_steps) for _ in range(cfg.num_epochs))
+            env_steps += env_steps_per_batch
+
+        assert lrs[0] == cfg.learning_rate
+        assert lrs[len(lrs) // 2] == pytest.approx(cfg.learning_rate / 2, rel=0.05)
+        assert lrs[-1 - cfg.num_epochs] > 0  # still learning one iteration before the end
         assert lrs[-1] == 0
