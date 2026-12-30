@@ -40,7 +40,7 @@ usage: train_gym_env.py [-h] [--algo ALGO] --env ENV [--experiment EXPERIMENT]
                         [--adam_beta2 ADAM_BETA2]
                         [--max_grad_norm MAX_GRAD_NORM]
                         [--learning_rate LEARNING_RATE]
-                        [--lr_schedule {constant,kl_adaptive_minibatch,kl_adaptive_epoch}]
+                        [--lr_schedule {constant,kl_adaptive_minibatch,kl_adaptive_epoch,linear_decay}]
                         [--lr_schedule_kl_threshold LR_SCHEDULE_KL_THRESHOLD]
                         [--lr_adaptive_min LR_ADAPTIVE_MIN]
                         [--lr_adaptive_max LR_ADAPTIVE_MAX]
@@ -339,13 +339,15 @@ optional arguments:
                         disable gradient clipping (default: 4.0)
   --learning_rate LEARNING_RATE
                         LR (default: 0.0001)
-  --lr_schedule {constant,kl_adaptive_minibatch,kl_adaptive_epoch}
+  --lr_schedule {constant,kl_adaptive_minibatch,kl_adaptive_epoch,linear_decay}
                         Learning rate schedule to use. Constant keeps constant
                         learning rate throughout training.kl_adaptive*
                         schedulers look at --lr_schedule_kl_threshold and if
                         KL-divergence with behavior policyafter the last
                         minibatch/epoch significantly deviates from this
-                        threshold, lr is apropriatelyincreased or decreased
+                        threshold, lr is apropriatelyincreased or decreased.
+                        linear_decay anneals the learning rate from
+                        --learning_rate to 0 over --train_for_env_steps
                         (default: constant)
   --lr_schedule_kl_threshold LR_SCHEDULE_KL_THRESHOLD
                         Used with kl_adaptive_* schedulers (default: 0.008)

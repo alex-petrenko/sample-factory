@@ -34,7 +34,7 @@ from sample_factory.utils.utils import ensure_dir_exists, experiment_dir, log
 
 
 class LearningRateScheduler:
-    def update(self, current_lr, recent_kls):
+    def update(self, current_lr, recent_kls, env_steps: int):
         return current_lr
 
     def invoke_after_each_minibatch(self):
@@ -54,7 +54,7 @@ class KlAdaptiveScheduler(LearningRateScheduler, ABC):
     def num_recent_kls_to_use(self) -> int:
         pass
 
-    def update(self, current_lr, recent_kls):
+    def update(self, current_lr, recent_kls, env_steps: int):
         num_kls_to_use = self.num_recent_kls_to_use()
         kls = recent_kls[-num_kls_to_use:]
         mean_kl = np.mean(kls)
@@ -87,22 +87,21 @@ class KlAdaptiveSchedulerPerEpoch(KlAdaptiveScheduler):
 
 
 class LinearDecayScheduler(LearningRateScheduler):
-    def __init__(self, cfg, train_step: int = 0):
-        num_updates = cfg.train_for_env_steps // cfg.batch_size * cfg.num_epochs
-        self.linear_decay = LinearDecay([(0, cfg.learning_rate), (num_updates, 0)])
-        # number of SGD steps made so far, non-zero when we resume training from a checkpoint
-        self.step = train_step
+    """Anneals the LR linearly to 0 by the end of training (env_steps counted like the stopping condition)."""
+
+    def __init__(self, cfg):
+        self.initial_lr = cfg.learning_rate
+        self.train_for_env_steps = cfg.train_for_env_steps
 
     def invoke_after_each_minibatch(self):
         return True
 
-    def update(self, current_lr, recent_kls):
-        self.step += 1
-        lr = self.linear_decay.at(self.step)
-        return lr
+    def update(self, current_lr, recent_kls, env_steps: int):
+        progress = min(env_steps / self.train_for_env_steps, 1.0)
+        return self.initial_lr * (1.0 - progress)
 
 
-def get_lr_scheduler(cfg, train_step: int = 0) -> LearningRateScheduler:
+def get_lr_scheduler(cfg) -> LearningRateScheduler:
     if cfg.lr_schedule == "constant":
         return LearningRateScheduler()
     elif cfg.lr_schedule == "kl_adaptive_minibatch":
@@ -110,7 +109,7 @@ def get_lr_scheduler(cfg, train_step: int = 0) -> LearningRateScheduler:
     elif cfg.lr_schedule == "kl_adaptive_epoch":
         return KlAdaptiveSchedulerPerEpoch(cfg)
     elif cfg.lr_schedule == "linear_decay":
-        return LinearDecayScheduler(cfg, train_step)
+        return LinearDecayScheduler(cfg)
     else:
         raise RuntimeError(f"Unknown scheduler {cfg.lr_schedule}")
 
@@ -248,7 +247,7 @@ class Learner(Configurable):
         self.param_server.init(self.actor_critic, self.train_step, self.device)
         self.policy_versions_tensor[self.policy_id] = self.train_step
 
-        self.lr_scheduler = get_lr_scheduler(self.cfg, self.train_step)
+        self.lr_scheduler = get_lr_scheduler(self.cfg)
         self.curr_lr = self.cfg.learning_rate if self.curr_lr is None else self.curr_lr
         self._apply_lr(self.curr_lr)
 
@@ -810,7 +809,7 @@ class Learner(Configurable):
                     self._after_optimizer_step()
 
                     if self.lr_scheduler.invoke_after_each_minibatch():
-                        self.curr_lr = self.lr_scheduler.update(self.curr_lr, recent_kls)
+                        self.curr_lr = self.lr_scheduler.update(self.curr_lr, recent_kls, self.env_steps)
 
                     # collect and report summaries
                     should_record_summaries = with_summaries
@@ -830,7 +829,7 @@ class Learner(Configurable):
 
             # end of an epoch
             if self.lr_scheduler.invoke_after_each_epoch():
-                self.curr_lr = self.lr_scheduler.update(self.curr_lr, recent_kls)
+                self.curr_lr = self.lr_scheduler.update(self.curr_lr, recent_kls, self.env_steps)
 
             new_epoch_actor_loss = float(np.mean(epoch_actor_losses))
             loss_delta_abs = abs(prev_epoch_actor_loss - new_epoch_actor_loss)

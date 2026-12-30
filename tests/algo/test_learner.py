@@ -4,14 +4,14 @@ import random
 import pytest
 import torch
 
-from sample_factory.algo.learning.learner import Learner
+from sample_factory.algo.learning.learner import Learner, get_lr_scheduler
 from sample_factory.algo.sampling.sync_sampling_api import SyncSamplingAPI
 from sample_factory.algo.utils.env_info import extract_env_info
 from sample_factory.algo.utils.make_env import make_env_func_batched
 from sample_factory.algo.utils.model_sharing import ParameterServer
 from sample_factory.algo.utils.rl_utils import samples_per_trajectory
 from sample_factory.algo.utils.tensor_dict import cat_tensordicts
-from sample_factory.cfg.arguments import verify_cfg
+from sample_factory.cfg.arguments import parse_full_cfg, parse_sf_args, verify_cfg
 from sample_factory.utils.attr_dict import AttrDict
 from sample_factory.utils.dicts import iterate_recursively
 from sf_examples.mujoco.mujoco_utils import mujoco_available
@@ -196,29 +196,52 @@ class TestLrScheduleResume:
         cfg.lr_schedule = "linear_decay"
         cfg.learning_rate = 1e-3
         cfg.batch_size = 32
-        cfg.num_epochs = 2
         cfg.train_for_env_steps = 100 * cfg.batch_size
-        num_updates = cfg.train_for_env_steps // cfg.batch_size * cfg.num_epochs
 
         learner = self._make_learner(cfg)
 
         # simulate the first half of the training session
-        steps_before_restart = num_updates // 2
-        for _ in range(steps_before_restart):
-            # noinspection PyProtectedMember
-            learner._after_optimizer_step()
-            learner.curr_lr = learner.lr_scheduler.update(learner.curr_lr, [])
-
+        learner.env_steps = cfg.train_for_env_steps // 2
+        learner.curr_lr = learner.lr_scheduler.update(learner.curr_lr, [], learner.env_steps)
         assert learner.curr_lr == pytest.approx(cfg.learning_rate / 2)
         assert learner.save()
 
         # the restarted learner loads the checkpoint and must continue the schedule where it left off
         resumed_learner = self._make_learner(cfg)
-        assert resumed_learner.train_step == steps_before_restart
+        assert resumed_learner.env_steps == cfg.train_for_env_steps // 2
         assert resumed_learner.curr_lr == pytest.approx(cfg.learning_rate / 2)
 
-        # noinspection PyProtectedMember
-        resumed_learner._after_optimizer_step()
-        resumed_lr = resumed_learner.lr_scheduler.update(resumed_learner.curr_lr, [])
-        expected_lr = cfg.learning_rate * (1 - (steps_before_restart + 1) / num_updates)
+        resumed_learner.env_steps += cfg.batch_size
+        resumed_lr = resumed_learner.lr_scheduler.update(resumed_learner.curr_lr, [], resumed_learner.env_steps)
+        expected_lr = cfg.learning_rate * (1 - resumed_learner.env_steps / cfg.train_for_env_steps)
         assert resumed_lr == pytest.approx(expected_lr)
+
+
+class TestLinearDecayFrameskip:
+    @pytest.mark.parametrize("frameskip", [1, 4])
+    @pytest.mark.parametrize("summaries_use_frameskip", [True, False])
+    def test_lr_reaches_zero_at_the_end_of_training(self, frameskip: int, summaries_use_frameskip: bool):
+        argv = [
+            "--env=test",
+            "--lr_schedule=linear_decay",
+            "--batch_size=32",
+            "--num_epochs=2",
+            "--train_for_env_steps=12800",
+            f"--env_frameskip={frameskip}",
+            f"--summaries_use_frameskip={summaries_use_frameskip}",
+        ]
+        parser, _ = parse_sf_args(argv)
+        cfg = parse_full_cfg(parser, argv)
+        scheduler = get_lr_scheduler(cfg)
+
+        # env_steps as counted by the learner, training stops once they exceed --train_for_env_steps
+        env_steps_per_batch = cfg.batch_size * (frameskip if summaries_use_frameskip else 1)
+        env_steps, lrs = 0, []
+        while env_steps <= cfg.train_for_env_steps:
+            lrs.extend(scheduler.update(cfg.learning_rate, [], env_steps) for _ in range(cfg.num_epochs))
+            env_steps += env_steps_per_batch
+
+        assert lrs[0] == cfg.learning_rate
+        assert lrs[len(lrs) // 2] == pytest.approx(cfg.learning_rate / 2, rel=0.05)
+        assert lrs[-1 - cfg.num_epochs] > 0
+        assert lrs[-1] == 0

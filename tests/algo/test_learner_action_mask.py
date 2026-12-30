@@ -24,7 +24,7 @@ class _RecordKLsScheduler(LearningRateScheduler):
     def invoke_after_each_minibatch(self):
         return True
 
-    def update(self, current_lr, recent_kls):
+    def update(self, current_lr, recent_kls, env_steps):
         self.recorded_kls = list(recent_kls)
         return current_lr
 
