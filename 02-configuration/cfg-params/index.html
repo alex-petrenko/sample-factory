@@ -2553,7 +2553,7 @@ Other environments may have other custom params than can also be viewed with <co
 <a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>                        [--adam_beta2 ADAM_BETA2]
 <a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>                        [--max_grad_norm MAX_GRAD_NORM]
 <a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>                        [--learning_rate LEARNING_RATE]
-<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>                        [--lr_schedule {constant,kl_adaptive_minibatch,kl_adaptive_epoch}]
+<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>                        [--lr_schedule {constant,kl_adaptive_minibatch,kl_adaptive_epoch,linear_decay}]
 <a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>                        [--lr_schedule_kl_threshold LR_SCHEDULE_KL_THRESHOLD]
 <a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>                        [--lr_adaptive_min LR_ADAPTIVE_MIN]
 <a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>                        [--lr_adaptive_max LR_ADAPTIVE_MAX]
@@ -2854,303 +2854,305 @@ Other environments may have other custom params than can also be viewed with <co
 <a id="__codelineno-0-334" name="__codelineno-0-334" href="#__codelineno-0-334"></a>                        disable gradient clipping (default: 4.0)
 <a id="__codelineno-0-335" name="__codelineno-0-335" href="#__codelineno-0-335"></a>  --learning_rate LEARNING_RATE
 <a id="__codelineno-0-336" name="__codelineno-0-336" href="#__codelineno-0-336"></a>                        LR (default: 0.0001)
-<a id="__codelineno-0-337" name="__codelineno-0-337" href="#__codelineno-0-337"></a>  --lr_schedule {constant,kl_adaptive_minibatch,kl_adaptive_epoch}
+<a id="__codelineno-0-337" name="__codelineno-0-337" href="#__codelineno-0-337"></a>  --lr_schedule {constant,kl_adaptive_minibatch,kl_adaptive_epoch,linear_decay}
 <a id="__codelineno-0-338" name="__codelineno-0-338" href="#__codelineno-0-338"></a>                        Learning rate schedule to use. Constant keeps constant
 <a id="__codelineno-0-339" name="__codelineno-0-339" href="#__codelineno-0-339"></a>                        learning rate throughout training.kl_adaptive*
 <a id="__codelineno-0-340" name="__codelineno-0-340" href="#__codelineno-0-340"></a>                        schedulers look at --lr_schedule_kl_threshold and if
 <a id="__codelineno-0-341" name="__codelineno-0-341" href="#__codelineno-0-341"></a>                        KL-divergence with behavior policyafter the last
 <a id="__codelineno-0-342" name="__codelineno-0-342" href="#__codelineno-0-342"></a>                        minibatch/epoch significantly deviates from this
-<a id="__codelineno-0-343" name="__codelineno-0-343" href="#__codelineno-0-343"></a>                        threshold, lr is apropriatelyincreased or decreased
-<a id="__codelineno-0-344" name="__codelineno-0-344" href="#__codelineno-0-344"></a>                        (default: constant)
-<a id="__codelineno-0-345" name="__codelineno-0-345" href="#__codelineno-0-345"></a>  --lr_schedule_kl_threshold LR_SCHEDULE_KL_THRESHOLD
-<a id="__codelineno-0-346" name="__codelineno-0-346" href="#__codelineno-0-346"></a>                        Used with kl_adaptive_* schedulers (default: 0.008)
-<a id="__codelineno-0-347" name="__codelineno-0-347" href="#__codelineno-0-347"></a>  --lr_adaptive_min LR_ADAPTIVE_MIN
-<a id="__codelineno-0-348" name="__codelineno-0-348" href="#__codelineno-0-348"></a>                        Minimum learning rate (default: 1e-06)
-<a id="__codelineno-0-349" name="__codelineno-0-349" href="#__codelineno-0-349"></a>  --lr_adaptive_max LR_ADAPTIVE_MAX
-<a id="__codelineno-0-350" name="__codelineno-0-350" href="#__codelineno-0-350"></a>                        Maximum learning rate. This is the best value tuned
-<a id="__codelineno-0-351" name="__codelineno-0-351" href="#__codelineno-0-351"></a>                        for IsaacGymEnvs environments such as Ant/Humanoid,
-<a id="__codelineno-0-352" name="__codelineno-0-352" href="#__codelineno-0-352"></a>                        but it can be too high for some other envs. Set this
-<a id="__codelineno-0-353" name="__codelineno-0-353" href="#__codelineno-0-353"></a>                        to 1e-3 if you see instabilities with adaptive LR,
-<a id="__codelineno-0-354" name="__codelineno-0-354" href="#__codelineno-0-354"></a>                        especially if reported LR on Tensorboard reaches this
-<a id="__codelineno-0-355" name="__codelineno-0-355" href="#__codelineno-0-355"></a>                        max value before the instability happens. (default:
-<a id="__codelineno-0-356" name="__codelineno-0-356" href="#__codelineno-0-356"></a>                        0.01)
-<a id="__codelineno-0-357" name="__codelineno-0-357" href="#__codelineno-0-357"></a>  --obs_subtract_mean OBS_SUBTRACT_MEAN
-<a id="__codelineno-0-358" name="__codelineno-0-358" href="#__codelineno-0-358"></a>                        Observation preprocessing, mean value to subtract from
-<a id="__codelineno-0-359" name="__codelineno-0-359" href="#__codelineno-0-359"></a>                        observation (e.g. 128.0 for 8-bit RGB) (default: 0.0)
-<a id="__codelineno-0-360" name="__codelineno-0-360" href="#__codelineno-0-360"></a>  --obs_scale OBS_SCALE
-<a id="__codelineno-0-361" name="__codelineno-0-361" href="#__codelineno-0-361"></a>                        Observation preprocessing, divide observation tensors
-<a id="__codelineno-0-362" name="__codelineno-0-362" href="#__codelineno-0-362"></a>                        by this scalar (e.g. 128.0 for 8-bit RGB) (default:
-<a id="__codelineno-0-363" name="__codelineno-0-363" href="#__codelineno-0-363"></a>                        1.0)
-<a id="__codelineno-0-364" name="__codelineno-0-364" href="#__codelineno-0-364"></a>  --normalize_input NORMALIZE_INPUT
-<a id="__codelineno-0-365" name="__codelineno-0-365" href="#__codelineno-0-365"></a>                        Whether to use running mean and standard deviation to
-<a id="__codelineno-0-366" name="__codelineno-0-366" href="#__codelineno-0-366"></a>                        normalize observations (default: True)
-<a id="__codelineno-0-367" name="__codelineno-0-367" href="#__codelineno-0-367"></a>  --normalize_input_keys [NORMALIZE_INPUT_KEYS ...]
-<a id="__codelineno-0-368" name="__codelineno-0-368" href="#__codelineno-0-368"></a>                        Which observation keys to use for normalization. If
-<a id="__codelineno-0-369" name="__codelineno-0-369" href="#__codelineno-0-369"></a>                        None, all observation keys are used (be careful with
-<a id="__codelineno-0-370" name="__codelineno-0-370" href="#__codelineno-0-370"></a>                        this!) (default: None)
-<a id="__codelineno-0-371" name="__codelineno-0-371" href="#__codelineno-0-371"></a>  --decorrelate_experience_max_seconds DECORRELATE_EXPERIENCE_MAX_SECONDS
-<a id="__codelineno-0-372" name="__codelineno-0-372" href="#__codelineno-0-372"></a>                        Decorrelating experience serves two benefits. First:
-<a id="__codelineno-0-373" name="__codelineno-0-373" href="#__codelineno-0-373"></a>                        this is better for learning because samples from
-<a id="__codelineno-0-374" name="__codelineno-0-374" href="#__codelineno-0-374"></a>                        workers come from random moments in the episode,
-<a id="__codelineno-0-375" name="__codelineno-0-375" href="#__codelineno-0-375"></a>                        becoming more "i.i.d".Second, and more important one:
-<a id="__codelineno-0-376" name="__codelineno-0-376" href="#__codelineno-0-376"></a>                        this is good for environments with highly non-uniform
-<a id="__codelineno-0-377" name="__codelineno-0-377" href="#__codelineno-0-377"></a>                        one-step times, including long and expensive episode
-<a id="__codelineno-0-378" name="__codelineno-0-378" href="#__codelineno-0-378"></a>                        resets. If experience is not decorrelatedthen training
-<a id="__codelineno-0-379" name="__codelineno-0-379" href="#__codelineno-0-379"></a>                        batches will come in bursts e.g. after a bunch of
-<a id="__codelineno-0-380" name="__codelineno-0-380" href="#__codelineno-0-380"></a>                        environments finished resets and many iterations on
-<a id="__codelineno-0-381" name="__codelineno-0-381" href="#__codelineno-0-381"></a>                        the learner might be required,which will increase the
-<a id="__codelineno-0-382" name="__codelineno-0-382" href="#__codelineno-0-382"></a>                        policy-lag of the new experience collected. The
-<a id="__codelineno-0-383" name="__codelineno-0-383" href="#__codelineno-0-383"></a>                        performance of the Sample Factory is best when
-<a id="__codelineno-0-384" name="__codelineno-0-384" href="#__codelineno-0-384"></a>                        experience is generated as more-or-lessuniform stream.
-<a id="__codelineno-0-385" name="__codelineno-0-385" href="#__codelineno-0-385"></a>                        Try increasing this to 100-200 seconds to smoothen the
-<a id="__codelineno-0-386" name="__codelineno-0-386" href="#__codelineno-0-386"></a>                        experience distribution in time right from the
-<a id="__codelineno-0-387" name="__codelineno-0-387" href="#__codelineno-0-387"></a>                        beginning (it will eventually spread out and settle
-<a id="__codelineno-0-388" name="__codelineno-0-388" href="#__codelineno-0-388"></a>                        anyways) (default: 0)
-<a id="__codelineno-0-389" name="__codelineno-0-389" href="#__codelineno-0-389"></a>  --decorrelate_envs_on_one_worker DECORRELATE_ENVS_ON_ONE_WORKER
-<a id="__codelineno-0-390" name="__codelineno-0-390" href="#__codelineno-0-390"></a>                        In addition to temporal decorrelation of worker
-<a id="__codelineno-0-391" name="__codelineno-0-391" href="#__codelineno-0-391"></a>                        processes, also decorrelate envs within one worker
-<a id="__codelineno-0-392" name="__codelineno-0-392" href="#__codelineno-0-392"></a>                        process. For environments with a fixed episode length
-<a id="__codelineno-0-393" name="__codelineno-0-393" href="#__codelineno-0-393"></a>                        it can prevent the reset from happening in the same
-<a id="__codelineno-0-394" name="__codelineno-0-394" href="#__codelineno-0-394"></a>                        rollout for all envs simultaneously, which makes
-<a id="__codelineno-0-395" name="__codelineno-0-395" href="#__codelineno-0-395"></a>                        experience collection more uniform. (default: True)
-<a id="__codelineno-0-396" name="__codelineno-0-396" href="#__codelineno-0-396"></a>  --actor_worker_gpus [ACTOR_WORKER_GPUS ...]
-<a id="__codelineno-0-397" name="__codelineno-0-397" href="#__codelineno-0-397"></a>                        By default, actor workers only use CPUs. Changes this
-<a id="__codelineno-0-398" name="__codelineno-0-398" href="#__codelineno-0-398"></a>                        if e.g. you need GPU-based rendering on the actors
-<a id="__codelineno-0-399" name="__codelineno-0-399" href="#__codelineno-0-399"></a>                        (default: [])
-<a id="__codelineno-0-400" name="__codelineno-0-400" href="#__codelineno-0-400"></a>  --set_workers_cpu_affinity SET_WORKERS_CPU_AFFINITY
-<a id="__codelineno-0-401" name="__codelineno-0-401" href="#__codelineno-0-401"></a>                        Whether to assign workers to specific CPU cores or
-<a id="__codelineno-0-402" name="__codelineno-0-402" href="#__codelineno-0-402"></a>                        not. The logic is beneficial for most workloads
-<a id="__codelineno-0-403" name="__codelineno-0-403" href="#__codelineno-0-403"></a>                        because prevents a lot of context switching.However
-<a id="__codelineno-0-404" name="__codelineno-0-404" href="#__codelineno-0-404"></a>                        for some environments it can be better to disable it,
-<a id="__codelineno-0-405" name="__codelineno-0-405" href="#__codelineno-0-405"></a>                        to allow one worker to use all cores some of the time.
-<a id="__codelineno-0-406" name="__codelineno-0-406" href="#__codelineno-0-406"></a>                        This can be the case for some DMLab environments with
-<a id="__codelineno-0-407" name="__codelineno-0-407" href="#__codelineno-0-407"></a>                        very expensive episode resetthat can use parallel CPU
-<a id="__codelineno-0-408" name="__codelineno-0-408" href="#__codelineno-0-408"></a>                        cores for level generation. (default: True)
-<a id="__codelineno-0-409" name="__codelineno-0-409" href="#__codelineno-0-409"></a>  --force_envs_single_thread FORCE_ENVS_SINGLE_THREAD
-<a id="__codelineno-0-410" name="__codelineno-0-410" href="#__codelineno-0-410"></a>                        Some environments may themselves use parallel
-<a id="__codelineno-0-411" name="__codelineno-0-411" href="#__codelineno-0-411"></a>                        libraries such as OpenMP or MKL. Since we parallelize
-<a id="__codelineno-0-412" name="__codelineno-0-412" href="#__codelineno-0-412"></a>                        environments on the level of workers, there is no need
-<a id="__codelineno-0-413" name="__codelineno-0-413" href="#__codelineno-0-413"></a>                        to keep this parallel semantic.This flag uses
-<a id="__codelineno-0-414" name="__codelineno-0-414" href="#__codelineno-0-414"></a>                        threadpoolctl to force libraries such as OpenMP and
-<a id="__codelineno-0-415" name="__codelineno-0-415" href="#__codelineno-0-415"></a>                        MKL to use only a single thread within the
-<a id="__codelineno-0-416" name="__codelineno-0-416" href="#__codelineno-0-416"></a>                        environment.Enabling this is recommended unless you
-<a id="__codelineno-0-417" name="__codelineno-0-417" href="#__codelineno-0-417"></a>                        are running fewer workers than CPU cores.
-<a id="__codelineno-0-418" name="__codelineno-0-418" href="#__codelineno-0-418"></a>                        threadpoolctl has caused a bunch of crashes in the
-<a id="__codelineno-0-419" name="__codelineno-0-419" href="#__codelineno-0-419"></a>                        past, so this feature is disabled by default at this
-<a id="__codelineno-0-420" name="__codelineno-0-420" href="#__codelineno-0-420"></a>                        moment. (default: False)
-<a id="__codelineno-0-421" name="__codelineno-0-421" href="#__codelineno-0-421"></a>  --default_niceness DEFAULT_NICENESS
-<a id="__codelineno-0-422" name="__codelineno-0-422" href="#__codelineno-0-422"></a>                        Niceness of the highest priority process (the
-<a id="__codelineno-0-423" name="__codelineno-0-423" href="#__codelineno-0-423"></a>                        learner). Values below zero require elevated
-<a id="__codelineno-0-424" name="__codelineno-0-424" href="#__codelineno-0-424"></a>                        privileges. (default: 0)
-<a id="__codelineno-0-425" name="__codelineno-0-425" href="#__codelineno-0-425"></a>  --log_to_file LOG_TO_FILE
-<a id="__codelineno-0-426" name="__codelineno-0-426" href="#__codelineno-0-426"></a>                        Whether to log to a file (sf_log.txt in the experiment
-<a id="__codelineno-0-427" name="__codelineno-0-427" href="#__codelineno-0-427"></a>                        folder) or not. If False, logs to stdout only. It can
-<a id="__codelineno-0-428" name="__codelineno-0-428" href="#__codelineno-0-428"></a>                        make sense to disable this in a slow server filesystem
-<a id="__codelineno-0-429" name="__codelineno-0-429" href="#__codelineno-0-429"></a>                        environment like NFS. (default: True)
-<a id="__codelineno-0-430" name="__codelineno-0-430" href="#__codelineno-0-430"></a>  --experiment_summaries_interval EXPERIMENT_SUMMARIES_INTERVAL
-<a id="__codelineno-0-431" name="__codelineno-0-431" href="#__codelineno-0-431"></a>                        How often in seconds we write avg. statistics about
-<a id="__codelineno-0-432" name="__codelineno-0-432" href="#__codelineno-0-432"></a>                        the experiment (reward, episode length, extra
-<a id="__codelineno-0-433" name="__codelineno-0-433" href="#__codelineno-0-433"></a>                        stats...) (default: 10)
-<a id="__codelineno-0-434" name="__codelineno-0-434" href="#__codelineno-0-434"></a>  --flush_summaries_interval FLUSH_SUMMARIES_INTERVAL
-<a id="__codelineno-0-435" name="__codelineno-0-435" href="#__codelineno-0-435"></a>                        How often do we flush tensorboard summaries (set to
-<a id="__codelineno-0-436" name="__codelineno-0-436" href="#__codelineno-0-436"></a>                        higher value for slow NFS-based server filesystems)
-<a id="__codelineno-0-437" name="__codelineno-0-437" href="#__codelineno-0-437"></a>                        (default: 30)
-<a id="__codelineno-0-438" name="__codelineno-0-438" href="#__codelineno-0-438"></a>  --stats_avg STATS_AVG
-<a id="__codelineno-0-439" name="__codelineno-0-439" href="#__codelineno-0-439"></a>                        How many episodes to average to measure performance
-<a id="__codelineno-0-440" name="__codelineno-0-440" href="#__codelineno-0-440"></a>                        (avg. reward etc) (default: 100)
-<a id="__codelineno-0-441" name="__codelineno-0-441" href="#__codelineno-0-441"></a>  --summaries_use_frameskip SUMMARIES_USE_FRAMESKIP
-<a id="__codelineno-0-442" name="__codelineno-0-442" href="#__codelineno-0-442"></a>                        Whether to multiply training steps by frameskip when
-<a id="__codelineno-0-443" name="__codelineno-0-443" href="#__codelineno-0-443"></a>                        recording summaries, FPS, etc. When this flag is set
-<a id="__codelineno-0-444" name="__codelineno-0-444" href="#__codelineno-0-444"></a>                        to True, x-axis for all summaries corresponds to the
-<a id="__codelineno-0-445" name="__codelineno-0-445" href="#__codelineno-0-445"></a>                        total number of simulated steps, i.e. with frameskip=4
-<a id="__codelineno-0-446" name="__codelineno-0-446" href="#__codelineno-0-446"></a>                        the x-axis value of 4 million will correspond to 1
-<a id="__codelineno-0-447" name="__codelineno-0-447" href="#__codelineno-0-447"></a>                        million frames observed by the policy. (default: True)
-<a id="__codelineno-0-448" name="__codelineno-0-448" href="#__codelineno-0-448"></a>  --heartbeat_interval HEARTBEAT_INTERVAL
-<a id="__codelineno-0-449" name="__codelineno-0-449" href="#__codelineno-0-449"></a>                        How often in seconds components send a heartbeat
-<a id="__codelineno-0-450" name="__codelineno-0-450" href="#__codelineno-0-450"></a>                        signal to the runner to verify they are not stuck
-<a id="__codelineno-0-451" name="__codelineno-0-451" href="#__codelineno-0-451"></a>                        (default: 20)
-<a id="__codelineno-0-452" name="__codelineno-0-452" href="#__codelineno-0-452"></a>  --heartbeat_reporting_interval HEARTBEAT_REPORTING_INTERVAL
-<a id="__codelineno-0-453" name="__codelineno-0-453" href="#__codelineno-0-453"></a>                        How often in seconds the runner checks for heartbeats
-<a id="__codelineno-0-454" name="__codelineno-0-454" href="#__codelineno-0-454"></a>                        (default: 180)
-<a id="__codelineno-0-455" name="__codelineno-0-455" href="#__codelineno-0-455"></a>  --train_for_env_steps TRAIN_FOR_ENV_STEPS
-<a id="__codelineno-0-456" name="__codelineno-0-456" href="#__codelineno-0-456"></a>                        Stop after all policies are trained for this many env
-<a id="__codelineno-0-457" name="__codelineno-0-457" href="#__codelineno-0-457"></a>                        steps (default: 10000000000)
-<a id="__codelineno-0-458" name="__codelineno-0-458" href="#__codelineno-0-458"></a>  --train_for_seconds TRAIN_FOR_SECONDS
-<a id="__codelineno-0-459" name="__codelineno-0-459" href="#__codelineno-0-459"></a>                        Stop training after this many seconds (default:
-<a id="__codelineno-0-460" name="__codelineno-0-460" href="#__codelineno-0-460"></a>                        10000000000)
-<a id="__codelineno-0-461" name="__codelineno-0-461" href="#__codelineno-0-461"></a>  --save_every_sec SAVE_EVERY_SEC
-<a id="__codelineno-0-462" name="__codelineno-0-462" href="#__codelineno-0-462"></a>                        Checkpointing rate (default: 120)
-<a id="__codelineno-0-463" name="__codelineno-0-463" href="#__codelineno-0-463"></a>  --keep_checkpoints KEEP_CHECKPOINTS
-<a id="__codelineno-0-464" name="__codelineno-0-464" href="#__codelineno-0-464"></a>                        Number of model checkpoints to keep (default: 2)
-<a id="__codelineno-0-465" name="__codelineno-0-465" href="#__codelineno-0-465"></a>  --load_checkpoint_kind {latest,best}
-<a id="__codelineno-0-466" name="__codelineno-0-466" href="#__codelineno-0-466"></a>                        Whether to load from latest or best checkpoint
-<a id="__codelineno-0-467" name="__codelineno-0-467" href="#__codelineno-0-467"></a>                        (default: latest)
-<a id="__codelineno-0-468" name="__codelineno-0-468" href="#__codelineno-0-468"></a>  --save_milestones_sec SAVE_MILESTONES_SEC
-<a id="__codelineno-0-469" name="__codelineno-0-469" href="#__codelineno-0-469"></a>                        Save intermediate checkpoints in a separate folder for
-<a id="__codelineno-0-470" name="__codelineno-0-470" href="#__codelineno-0-470"></a>                        later evaluation (default=never) (default: -1)
-<a id="__codelineno-0-471" name="__codelineno-0-471" href="#__codelineno-0-471"></a>  --save_best_every_sec SAVE_BEST_EVERY_SEC
-<a id="__codelineno-0-472" name="__codelineno-0-472" href="#__codelineno-0-472"></a>                        How often we check if we should save the policy with
-<a id="__codelineno-0-473" name="__codelineno-0-473" href="#__codelineno-0-473"></a>                        the best score ever (default: 5)
-<a id="__codelineno-0-474" name="__codelineno-0-474" href="#__codelineno-0-474"></a>  --save_best_metric SAVE_BEST_METRIC
-<a id="__codelineno-0-475" name="__codelineno-0-475" href="#__codelineno-0-475"></a>                        Save "best" policies based on this metric (just env
-<a id="__codelineno-0-476" name="__codelineno-0-476" href="#__codelineno-0-476"></a>                        reward by default) (default: reward)
-<a id="__codelineno-0-477" name="__codelineno-0-477" href="#__codelineno-0-477"></a>  --save_best_after SAVE_BEST_AFTER
-<a id="__codelineno-0-478" name="__codelineno-0-478" href="#__codelineno-0-478"></a>                        Start saving "best" policies after this many env steps
-<a id="__codelineno-0-479" name="__codelineno-0-479" href="#__codelineno-0-479"></a>                        to filter lucky episodes that succeed and dominate the
-<a id="__codelineno-0-480" name="__codelineno-0-480" href="#__codelineno-0-480"></a>                        statistics early on (default: 100000)
-<a id="__codelineno-0-481" name="__codelineno-0-481" href="#__codelineno-0-481"></a>  --benchmark BENCHMARK
-<a id="__codelineno-0-482" name="__codelineno-0-482" href="#__codelineno-0-482"></a>                        Benchmark mode (default: False)
-<a id="__codelineno-0-483" name="__codelineno-0-483" href="#__codelineno-0-483"></a>  --encoder_mlp_layers [ENCODER_MLP_LAYERS ...]
-<a id="__codelineno-0-484" name="__codelineno-0-484" href="#__codelineno-0-484"></a>                        In case of MLP encoder, sizes of layers to use. This
-<a id="__codelineno-0-485" name="__codelineno-0-485" href="#__codelineno-0-485"></a>                        is ignored if observations are images. To use this
-<a id="__codelineno-0-486" name="__codelineno-0-486" href="#__codelineno-0-486"></a>                        parameter from command line, omit the = sign and
-<a id="__codelineno-0-487" name="__codelineno-0-487" href="#__codelineno-0-487"></a>                        separate values with spaces, e.g. --encoder_mlp_layers
-<a id="__codelineno-0-488" name="__codelineno-0-488" href="#__codelineno-0-488"></a>                        256 128 64 (default: [512, 512])
-<a id="__codelineno-0-489" name="__codelineno-0-489" href="#__codelineno-0-489"></a>  --encoder_conv_architecture {convnet_simple,convnet_impala,convnet_atari,resnet_impala}
-<a id="__codelineno-0-490" name="__codelineno-0-490" href="#__codelineno-0-490"></a>                        Architecture of the convolutional encoder. See
-<a id="__codelineno-0-491" name="__codelineno-0-491" href="#__codelineno-0-491"></a>                        models.py for details. VizDoom and DMLab examples
-<a id="__codelineno-0-492" name="__codelineno-0-492" href="#__codelineno-0-492"></a>                        demonstrate how to define custom architectures.
-<a id="__codelineno-0-493" name="__codelineno-0-493" href="#__codelineno-0-493"></a>                        (default: convnet_simple)
-<a id="__codelineno-0-494" name="__codelineno-0-494" href="#__codelineno-0-494"></a>  --encoder_conv_mlp_layers [ENCODER_CONV_MLP_LAYERS ...]
-<a id="__codelineno-0-495" name="__codelineno-0-495" href="#__codelineno-0-495"></a>                        Optional fully connected layers after the
-<a id="__codelineno-0-496" name="__codelineno-0-496" href="#__codelineno-0-496"></a>                        convolutional encoder head. (default: [512])
-<a id="__codelineno-0-497" name="__codelineno-0-497" href="#__codelineno-0-497"></a>  --use_rnn USE_RNN     Whether to use RNN core in a policy or not (default:
-<a id="__codelineno-0-498" name="__codelineno-0-498" href="#__codelineno-0-498"></a>                        True)
-<a id="__codelineno-0-499" name="__codelineno-0-499" href="#__codelineno-0-499"></a>  --rnn_size RNN_SIZE   Size of the RNN hidden state in recurrent model (e.g.
-<a id="__codelineno-0-500" name="__codelineno-0-500" href="#__codelineno-0-500"></a>                        GRU or LSTM) (default: 512)
-<a id="__codelineno-0-501" name="__codelineno-0-501" href="#__codelineno-0-501"></a>  --rnn_type {gru,lstm}
-<a id="__codelineno-0-502" name="__codelineno-0-502" href="#__codelineno-0-502"></a>                        Type of RNN cell to use if use_rnn is True (default:
-<a id="__codelineno-0-503" name="__codelineno-0-503" href="#__codelineno-0-503"></a>                        gru)
-<a id="__codelineno-0-504" name="__codelineno-0-504" href="#__codelineno-0-504"></a>  --rnn_num_layers RNN_NUM_LAYERS
-<a id="__codelineno-0-505" name="__codelineno-0-505" href="#__codelineno-0-505"></a>                        Number of RNN layers to use if use_rnn is True
-<a id="__codelineno-0-506" name="__codelineno-0-506" href="#__codelineno-0-506"></a>                        (default: 1)
-<a id="__codelineno-0-507" name="__codelineno-0-507" href="#__codelineno-0-507"></a>  --decoder_mlp_layers [DECODER_MLP_LAYERS ...]
-<a id="__codelineno-0-508" name="__codelineno-0-508" href="#__codelineno-0-508"></a>                        Optional decoder MLP layers after the policy core. If
-<a id="__codelineno-0-509" name="__codelineno-0-509" href="#__codelineno-0-509"></a>                        empty (default) decoder is identity function.
-<a id="__codelineno-0-510" name="__codelineno-0-510" href="#__codelineno-0-510"></a>                        (default: [])
-<a id="__codelineno-0-511" name="__codelineno-0-511" href="#__codelineno-0-511"></a>  --nonlinearity {elu,relu,tanh}
-<a id="__codelineno-0-512" name="__codelineno-0-512" href="#__codelineno-0-512"></a>                        Type of nonlinearity to use. (default: elu)
-<a id="__codelineno-0-513" name="__codelineno-0-513" href="#__codelineno-0-513"></a>  --policy_initialization {orthogonal,xavier_uniform,torch_default}
-<a id="__codelineno-0-514" name="__codelineno-0-514" href="#__codelineno-0-514"></a>                        NN weight initialization (default: orthogonal)
-<a id="__codelineno-0-515" name="__codelineno-0-515" href="#__codelineno-0-515"></a>  --policy_init_gain POLICY_INIT_GAIN
-<a id="__codelineno-0-516" name="__codelineno-0-516" href="#__codelineno-0-516"></a>                        Gain parameter of PyTorch initialization schemas (i.e.
-<a id="__codelineno-0-517" name="__codelineno-0-517" href="#__codelineno-0-517"></a>                        Xavier) (default: 1.0)
-<a id="__codelineno-0-518" name="__codelineno-0-518" href="#__codelineno-0-518"></a>  --actor_critic_share_weights ACTOR_CRITIC_SHARE_WEIGHTS
-<a id="__codelineno-0-519" name="__codelineno-0-519" href="#__codelineno-0-519"></a>                        Whether to share the weights between policy and value
-<a id="__codelineno-0-520" name="__codelineno-0-520" href="#__codelineno-0-520"></a>                        function (default: True)
-<a id="__codelineno-0-521" name="__codelineno-0-521" href="#__codelineno-0-521"></a>  --adaptive_stddev ADAPTIVE_STDDEV
-<a id="__codelineno-0-522" name="__codelineno-0-522" href="#__codelineno-0-522"></a>                        Only for continuous action distributions, whether
-<a id="__codelineno-0-523" name="__codelineno-0-523" href="#__codelineno-0-523"></a>                        stddev is state-dependent or just a single learned
-<a id="__codelineno-0-524" name="__codelineno-0-524" href="#__codelineno-0-524"></a>                        parameter (default: True)
-<a id="__codelineno-0-525" name="__codelineno-0-525" href="#__codelineno-0-525"></a>  --continuous_tanh_scale CONTINUOUS_TANH_SCALE
-<a id="__codelineno-0-526" name="__codelineno-0-526" href="#__codelineno-0-526"></a>                        Only for continuous action distributions, whether to
-<a id="__codelineno-0-527" name="__codelineno-0-527" href="#__codelineno-0-527"></a>                        use tanh squashing and what scale to use. Applies
-<a id="__codelineno-0-528" name="__codelineno-0-528" href="#__codelineno-0-528"></a>                        tanh(mu / scale) * scale to distribution means.
-<a id="__codelineno-0-529" name="__codelineno-0-529" href="#__codelineno-0-529"></a>                        Experimental. Currently only works with
-<a id="__codelineno-0-530" name="__codelineno-0-530" href="#__codelineno-0-530"></a>                        adaptive_stddev=False (TODO). (default: 0.0)
-<a id="__codelineno-0-531" name="__codelineno-0-531" href="#__codelineno-0-531"></a>  --initial_stddev INITIAL_STDDEV
-<a id="__codelineno-0-532" name="__codelineno-0-532" href="#__codelineno-0-532"></a>                        Initial value for non-adaptive stddev. Only makes
-<a id="__codelineno-0-533" name="__codelineno-0-533" href="#__codelineno-0-533"></a>                        sense for continuous action spaces (default: 1.0)
-<a id="__codelineno-0-534" name="__codelineno-0-534" href="#__codelineno-0-534"></a>  --use_env_info_cache USE_ENV_INFO_CACHE
-<a id="__codelineno-0-535" name="__codelineno-0-535" href="#__codelineno-0-535"></a>                        Whether to use cached env info (default: False)
-<a id="__codelineno-0-536" name="__codelineno-0-536" href="#__codelineno-0-536"></a>  --env_gpu_actions ENV_GPU_ACTIONS
-<a id="__codelineno-0-537" name="__codelineno-0-537" href="#__codelineno-0-537"></a>                        Set to true if environment expects actions on GPU
-<a id="__codelineno-0-538" name="__codelineno-0-538" href="#__codelineno-0-538"></a>                        (i.e. as a GPU-side PyTorch tensor) (default: False)
-<a id="__codelineno-0-539" name="__codelineno-0-539" href="#__codelineno-0-539"></a>  --env_gpu_observations ENV_GPU_OBSERVATIONS
-<a id="__codelineno-0-540" name="__codelineno-0-540" href="#__codelineno-0-540"></a>                        Setting this to True together with non-empty
-<a id="__codelineno-0-541" name="__codelineno-0-541" href="#__codelineno-0-541"></a>                        --actor_worker_gpus will make observations GPU-side
-<a id="__codelineno-0-542" name="__codelineno-0-542" href="#__codelineno-0-542"></a>                        PyTorch tensors. Otherwise data will be on CPU. For
-<a id="__codelineno-0-543" name="__codelineno-0-543" href="#__codelineno-0-543"></a>                        CPU-based envs just set --actor_worker_gpus to empty
-<a id="__codelineno-0-544" name="__codelineno-0-544" href="#__codelineno-0-544"></a>                        list then this parameter does not matter. (default:
-<a id="__codelineno-0-545" name="__codelineno-0-545" href="#__codelineno-0-545"></a>                        True)
-<a id="__codelineno-0-546" name="__codelineno-0-546" href="#__codelineno-0-546"></a>  --env_frameskip ENV_FRAMESKIP
-<a id="__codelineno-0-547" name="__codelineno-0-547" href="#__codelineno-0-547"></a>                        Number of frames for action repeat (frame skipping).
-<a id="__codelineno-0-548" name="__codelineno-0-548" href="#__codelineno-0-548"></a>                        Setting this to &gt;1 will not add any wrappers that will
-<a id="__codelineno-0-549" name="__codelineno-0-549" href="#__codelineno-0-549"></a>                        do frame-skipping, although this can be used in the
-<a id="__codelineno-0-550" name="__codelineno-0-550" href="#__codelineno-0-550"></a>                        environment factory function to add these wrappers or
-<a id="__codelineno-0-551" name="__codelineno-0-551" href="#__codelineno-0-551"></a>                        to tell the environment itself to skip a desired
-<a id="__codelineno-0-552" name="__codelineno-0-552" href="#__codelineno-0-552"></a>                        number of frames i.e. as it is done in VizDoom. FPS
-<a id="__codelineno-0-553" name="__codelineno-0-553" href="#__codelineno-0-553"></a>                        metrics will be multiplied by the frameskip value,
-<a id="__codelineno-0-554" name="__codelineno-0-554" href="#__codelineno-0-554"></a>                        i.e. 100000FPS with frameskip=4 actually corresponds
-<a id="__codelineno-0-555" name="__codelineno-0-555" href="#__codelineno-0-555"></a>                        to 100000/4=25000 samples per second observed by the
-<a id="__codelineno-0-556" name="__codelineno-0-556" href="#__codelineno-0-556"></a>                        policy. Frameskip=1 (default) means no frameskip, we
-<a id="__codelineno-0-557" name="__codelineno-0-557" href="#__codelineno-0-557"></a>                        process every frame. (default: 1)
-<a id="__codelineno-0-558" name="__codelineno-0-558" href="#__codelineno-0-558"></a>  --env_framestack ENV_FRAMESTACK
-<a id="__codelineno-0-559" name="__codelineno-0-559" href="#__codelineno-0-559"></a>                        Frame stacking (only used in Atari, and it is usually
-<a id="__codelineno-0-560" name="__codelineno-0-560" href="#__codelineno-0-560"></a>                        set to 4) (default: 1)
-<a id="__codelineno-0-561" name="__codelineno-0-561" href="#__codelineno-0-561"></a>  --pixel_format PIXEL_FORMAT
-<a id="__codelineno-0-562" name="__codelineno-0-562" href="#__codelineno-0-562"></a>                        PyTorch expects CHW by default, Ray &amp; TensorFlow
-<a id="__codelineno-0-563" name="__codelineno-0-563" href="#__codelineno-0-563"></a>                        expect HWC (default: CHW)
-<a id="__codelineno-0-564" name="__codelineno-0-564" href="#__codelineno-0-564"></a>  --use_record_episode_statistics USE_RECORD_EPISODE_STATISTICS
-<a id="__codelineno-0-565" name="__codelineno-0-565" href="#__codelineno-0-565"></a>                        Whether to use gym RecordEpisodeStatistics wrapper to
-<a id="__codelineno-0-566" name="__codelineno-0-566" href="#__codelineno-0-566"></a>                        keep track of reward (default: False)
-<a id="__codelineno-0-567" name="__codelineno-0-567" href="#__codelineno-0-567"></a>  --episode_counter EPISODE_COUNTER
-<a id="__codelineno-0-568" name="__codelineno-0-568" href="#__codelineno-0-568"></a>                        Add wrapper to each env which will count the number of
-<a id="__codelineno-0-569" name="__codelineno-0-569" href="#__codelineno-0-569"></a>                        episodes for each env. (default: False)
-<a id="__codelineno-0-570" name="__codelineno-0-570" href="#__codelineno-0-570"></a>  --with_wandb WITH_WANDB
-<a id="__codelineno-0-571" name="__codelineno-0-571" href="#__codelineno-0-571"></a>                        Enables Weights and Biases integration (default:
-<a id="__codelineno-0-572" name="__codelineno-0-572" href="#__codelineno-0-572"></a>                        False)
-<a id="__codelineno-0-573" name="__codelineno-0-573" href="#__codelineno-0-573"></a>  --wandb_user WANDB_USER
-<a id="__codelineno-0-574" name="__codelineno-0-574" href="#__codelineno-0-574"></a>                        WandB username (entity). Must be specified from
-<a id="__codelineno-0-575" name="__codelineno-0-575" href="#__codelineno-0-575"></a>                        command line! Also see
-<a id="__codelineno-0-576" name="__codelineno-0-576" href="#__codelineno-0-576"></a>                        https://docs.wandb.ai/quickstart#1.-set-up-wandb
-<a id="__codelineno-0-577" name="__codelineno-0-577" href="#__codelineno-0-577"></a>                        (default: None)
-<a id="__codelineno-0-578" name="__codelineno-0-578" href="#__codelineno-0-578"></a>  --wandb_project WANDB_PROJECT
-<a id="__codelineno-0-579" name="__codelineno-0-579" href="#__codelineno-0-579"></a>                        WandB "Project" (default: sample_factory)
-<a id="__codelineno-0-580" name="__codelineno-0-580" href="#__codelineno-0-580"></a>  --wandb_group WANDB_GROUP
-<a id="__codelineno-0-581" name="__codelineno-0-581" href="#__codelineno-0-581"></a>                        WandB "Group" (to group your experiments). By default
-<a id="__codelineno-0-582" name="__codelineno-0-582" href="#__codelineno-0-582"></a>                        this is the name of the env. (default: None)
-<a id="__codelineno-0-583" name="__codelineno-0-583" href="#__codelineno-0-583"></a>  --wandb_job_type WANDB_JOB_TYPE
-<a id="__codelineno-0-584" name="__codelineno-0-584" href="#__codelineno-0-584"></a>                        WandB job type (default: SF)
-<a id="__codelineno-0-585" name="__codelineno-0-585" href="#__codelineno-0-585"></a>  --wandb_tags [WANDB_TAGS ...]
-<a id="__codelineno-0-586" name="__codelineno-0-586" href="#__codelineno-0-586"></a>                        Tags can help with finding experiments in WandB web
-<a id="__codelineno-0-587" name="__codelineno-0-587" href="#__codelineno-0-587"></a>                        console (default: [])
-<a id="__codelineno-0-588" name="__codelineno-0-588" href="#__codelineno-0-588"></a>  --wandb_dir WANDB_DIR
-<a id="__codelineno-0-589" name="__codelineno-0-589" href="#__codelineno-0-589"></a>                        Logging Directory for WandB (default:
-<a id="__codelineno-0-590" name="__codelineno-0-590" href="#__codelineno-0-590"></a>                        /home/runner/work/sample-factory/sample-factory/wandb)
-<a id="__codelineno-0-591" name="__codelineno-0-591" href="#__codelineno-0-591"></a>  --with_pbt WITH_PBT   Enables population-based training (PBT) (default:
-<a id="__codelineno-0-592" name="__codelineno-0-592" href="#__codelineno-0-592"></a>                        False)
-<a id="__codelineno-0-593" name="__codelineno-0-593" href="#__codelineno-0-593"></a>  --pbt_mix_policies_in_one_env PBT_MIX_POLICIES_IN_ONE_ENV
-<a id="__codelineno-0-594" name="__codelineno-0-594" href="#__codelineno-0-594"></a>                        For multi-agent envs, whether we mix different
-<a id="__codelineno-0-595" name="__codelineno-0-595" href="#__codelineno-0-595"></a>                        policies in one env. (default: True)
-<a id="__codelineno-0-596" name="__codelineno-0-596" href="#__codelineno-0-596"></a>  --pbt_period_env_steps PBT_PERIOD_ENV_STEPS
-<a id="__codelineno-0-597" name="__codelineno-0-597" href="#__codelineno-0-597"></a>                        Periodically replace the worst policies with the best
-<a id="__codelineno-0-598" name="__codelineno-0-598" href="#__codelineno-0-598"></a>                        ones and perturb the hyperparameters (default:
-<a id="__codelineno-0-599" name="__codelineno-0-599" href="#__codelineno-0-599"></a>                        5000000)
-<a id="__codelineno-0-600" name="__codelineno-0-600" href="#__codelineno-0-600"></a>  --pbt_start_mutation PBT_START_MUTATION
-<a id="__codelineno-0-601" name="__codelineno-0-601" href="#__codelineno-0-601"></a>                        Allow initial diversification, start PBT after this
-<a id="__codelineno-0-602" name="__codelineno-0-602" href="#__codelineno-0-602"></a>                        many env steps (default: 20000000)
-<a id="__codelineno-0-603" name="__codelineno-0-603" href="#__codelineno-0-603"></a>  --pbt_replace_fraction PBT_REPLACE_FRACTION
-<a id="__codelineno-0-604" name="__codelineno-0-604" href="#__codelineno-0-604"></a>                        A portion of policies performing worst to be replace
-<a id="__codelineno-0-605" name="__codelineno-0-605" href="#__codelineno-0-605"></a>                        by better policies (rounded up) (default: 0.3)
-<a id="__codelineno-0-606" name="__codelineno-0-606" href="#__codelineno-0-606"></a>  --pbt_mutation_rate PBT_MUTATION_RATE
-<a id="__codelineno-0-607" name="__codelineno-0-607" href="#__codelineno-0-607"></a>                        Probability that a parameter mutates (default: 0.15)
-<a id="__codelineno-0-608" name="__codelineno-0-608" href="#__codelineno-0-608"></a>  --pbt_replace_reward_gap PBT_REPLACE_REWARD_GAP
-<a id="__codelineno-0-609" name="__codelineno-0-609" href="#__codelineno-0-609"></a>                        Relative gap in true reward when replacing weights of
-<a id="__codelineno-0-610" name="__codelineno-0-610" href="#__codelineno-0-610"></a>                        the policy with a better performing one (default: 0.1)
-<a id="__codelineno-0-611" name="__codelineno-0-611" href="#__codelineno-0-611"></a>  --pbt_replace_reward_gap_absolute PBT_REPLACE_REWARD_GAP_ABSOLUTE
-<a id="__codelineno-0-612" name="__codelineno-0-612" href="#__codelineno-0-612"></a>                        Absolute gap in true reward when replacing weights of
-<a id="__codelineno-0-613" name="__codelineno-0-613" href="#__codelineno-0-613"></a>                        the policy with a better performing one (default:
-<a id="__codelineno-0-614" name="__codelineno-0-614" href="#__codelineno-0-614"></a>                        1e-06)
-<a id="__codelineno-0-615" name="__codelineno-0-615" href="#__codelineno-0-615"></a>  --pbt_optimize_gamma PBT_OPTIMIZE_GAMMA
-<a id="__codelineno-0-616" name="__codelineno-0-616" href="#__codelineno-0-616"></a>                        Whether to optimize gamma, discount factor, or not
-<a id="__codelineno-0-617" name="__codelineno-0-617" href="#__codelineno-0-617"></a>                        (experimental) (default: False)
-<a id="__codelineno-0-618" name="__codelineno-0-618" href="#__codelineno-0-618"></a>  --pbt_target_objective PBT_TARGET_OBJECTIVE
-<a id="__codelineno-0-619" name="__codelineno-0-619" href="#__codelineno-0-619"></a>                        Policy stat to optimize with PBT. true_objective
-<a id="__codelineno-0-620" name="__codelineno-0-620" href="#__codelineno-0-620"></a>                        (default) is equal to raw env reward if not specified,
-<a id="__codelineno-0-621" name="__codelineno-0-621" href="#__codelineno-0-621"></a>                        but can also be any other per-policy stat.For DMlab-30
-<a id="__codelineno-0-622" name="__codelineno-0-622" href="#__codelineno-0-622"></a>                        use value "dmlab_target_objective" (which is capped
-<a id="__codelineno-0-623" name="__codelineno-0-623" href="#__codelineno-0-623"></a>                        human normalized score) (default: true_objective)
-<a id="__codelineno-0-624" name="__codelineno-0-624" href="#__codelineno-0-624"></a>  --pbt_perturb_min PBT_PERTURB_MIN
-<a id="__codelineno-0-625" name="__codelineno-0-625" href="#__codelineno-0-625"></a>                        When PBT mutates a float hyperparam, it samples the
-<a id="__codelineno-0-626" name="__codelineno-0-626" href="#__codelineno-0-626"></a>                        change magnitude randomly from the uniform
-<a id="__codelineno-0-627" name="__codelineno-0-627" href="#__codelineno-0-627"></a>                        distribution [pbt_perturb_min, pbt_perturb_max]
-<a id="__codelineno-0-628" name="__codelineno-0-628" href="#__codelineno-0-628"></a>                        (default: 1.1)
-<a id="__codelineno-0-629" name="__codelineno-0-629" href="#__codelineno-0-629"></a>  --pbt_perturb_max PBT_PERTURB_MAX
-<a id="__codelineno-0-630" name="__codelineno-0-630" href="#__codelineno-0-630"></a>                        When PBT mutates a float hyperparam, it samples the
-<a id="__codelineno-0-631" name="__codelineno-0-631" href="#__codelineno-0-631"></a>                        change magnitude randomly from the uniform
-<a id="__codelineno-0-632" name="__codelineno-0-632" href="#__codelineno-0-632"></a>                        distribution [pbt_perturb_min, pbt_perturb_max]
-<a id="__codelineno-0-633" name="__codelineno-0-633" href="#__codelineno-0-633"></a>                        (default: 1.5)
+<a id="__codelineno-0-343" name="__codelineno-0-343" href="#__codelineno-0-343"></a>                        threshold, lr is apropriatelyincreased or decreased.
+<a id="__codelineno-0-344" name="__codelineno-0-344" href="#__codelineno-0-344"></a>                        linear_decay anneals the learning rate from
+<a id="__codelineno-0-345" name="__codelineno-0-345" href="#__codelineno-0-345"></a>                        --learning_rate to 0 over --train_for_env_steps
+<a id="__codelineno-0-346" name="__codelineno-0-346" href="#__codelineno-0-346"></a>                        (default: constant)
+<a id="__codelineno-0-347" name="__codelineno-0-347" href="#__codelineno-0-347"></a>  --lr_schedule_kl_threshold LR_SCHEDULE_KL_THRESHOLD
+<a id="__codelineno-0-348" name="__codelineno-0-348" href="#__codelineno-0-348"></a>                        Used with kl_adaptive_* schedulers (default: 0.008)
+<a id="__codelineno-0-349" name="__codelineno-0-349" href="#__codelineno-0-349"></a>  --lr_adaptive_min LR_ADAPTIVE_MIN
+<a id="__codelineno-0-350" name="__codelineno-0-350" href="#__codelineno-0-350"></a>                        Minimum learning rate (default: 1e-06)
+<a id="__codelineno-0-351" name="__codelineno-0-351" href="#__codelineno-0-351"></a>  --lr_adaptive_max LR_ADAPTIVE_MAX
+<a id="__codelineno-0-352" name="__codelineno-0-352" href="#__codelineno-0-352"></a>                        Maximum learning rate. This is the best value tuned
+<a id="__codelineno-0-353" name="__codelineno-0-353" href="#__codelineno-0-353"></a>                        for IsaacGymEnvs environments such as Ant/Humanoid,
+<a id="__codelineno-0-354" name="__codelineno-0-354" href="#__codelineno-0-354"></a>                        but it can be too high for some other envs. Set this
+<a id="__codelineno-0-355" name="__codelineno-0-355" href="#__codelineno-0-355"></a>                        to 1e-3 if you see instabilities with adaptive LR,
+<a id="__codelineno-0-356" name="__codelineno-0-356" href="#__codelineno-0-356"></a>                        especially if reported LR on Tensorboard reaches this
+<a id="__codelineno-0-357" name="__codelineno-0-357" href="#__codelineno-0-357"></a>                        max value before the instability happens. (default:
+<a id="__codelineno-0-358" name="__codelineno-0-358" href="#__codelineno-0-358"></a>                        0.01)
+<a id="__codelineno-0-359" name="__codelineno-0-359" href="#__codelineno-0-359"></a>  --obs_subtract_mean OBS_SUBTRACT_MEAN
+<a id="__codelineno-0-360" name="__codelineno-0-360" href="#__codelineno-0-360"></a>                        Observation preprocessing, mean value to subtract from
+<a id="__codelineno-0-361" name="__codelineno-0-361" href="#__codelineno-0-361"></a>                        observation (e.g. 128.0 for 8-bit RGB) (default: 0.0)
+<a id="__codelineno-0-362" name="__codelineno-0-362" href="#__codelineno-0-362"></a>  --obs_scale OBS_SCALE
+<a id="__codelineno-0-363" name="__codelineno-0-363" href="#__codelineno-0-363"></a>                        Observation preprocessing, divide observation tensors
+<a id="__codelineno-0-364" name="__codelineno-0-364" href="#__codelineno-0-364"></a>                        by this scalar (e.g. 128.0 for 8-bit RGB) (default:
+<a id="__codelineno-0-365" name="__codelineno-0-365" href="#__codelineno-0-365"></a>                        1.0)
+<a id="__codelineno-0-366" name="__codelineno-0-366" href="#__codelineno-0-366"></a>  --normalize_input NORMALIZE_INPUT
+<a id="__codelineno-0-367" name="__codelineno-0-367" href="#__codelineno-0-367"></a>                        Whether to use running mean and standard deviation to
+<a id="__codelineno-0-368" name="__codelineno-0-368" href="#__codelineno-0-368"></a>                        normalize observations (default: True)
+<a id="__codelineno-0-369" name="__codelineno-0-369" href="#__codelineno-0-369"></a>  --normalize_input_keys [NORMALIZE_INPUT_KEYS ...]
+<a id="__codelineno-0-370" name="__codelineno-0-370" href="#__codelineno-0-370"></a>                        Which observation keys to use for normalization. If
+<a id="__codelineno-0-371" name="__codelineno-0-371" href="#__codelineno-0-371"></a>                        None, all observation keys are used (be careful with
+<a id="__codelineno-0-372" name="__codelineno-0-372" href="#__codelineno-0-372"></a>                        this!) (default: None)
+<a id="__codelineno-0-373" name="__codelineno-0-373" href="#__codelineno-0-373"></a>  --decorrelate_experience_max_seconds DECORRELATE_EXPERIENCE_MAX_SECONDS
+<a id="__codelineno-0-374" name="__codelineno-0-374" href="#__codelineno-0-374"></a>                        Decorrelating experience serves two benefits. First:
+<a id="__codelineno-0-375" name="__codelineno-0-375" href="#__codelineno-0-375"></a>                        this is better for learning because samples from
+<a id="__codelineno-0-376" name="__codelineno-0-376" href="#__codelineno-0-376"></a>                        workers come from random moments in the episode,
+<a id="__codelineno-0-377" name="__codelineno-0-377" href="#__codelineno-0-377"></a>                        becoming more "i.i.d".Second, and more important one:
+<a id="__codelineno-0-378" name="__codelineno-0-378" href="#__codelineno-0-378"></a>                        this is good for environments with highly non-uniform
+<a id="__codelineno-0-379" name="__codelineno-0-379" href="#__codelineno-0-379"></a>                        one-step times, including long and expensive episode
+<a id="__codelineno-0-380" name="__codelineno-0-380" href="#__codelineno-0-380"></a>                        resets. If experience is not decorrelatedthen training
+<a id="__codelineno-0-381" name="__codelineno-0-381" href="#__codelineno-0-381"></a>                        batches will come in bursts e.g. after a bunch of
+<a id="__codelineno-0-382" name="__codelineno-0-382" href="#__codelineno-0-382"></a>                        environments finished resets and many iterations on
+<a id="__codelineno-0-383" name="__codelineno-0-383" href="#__codelineno-0-383"></a>                        the learner might be required,which will increase the
+<a id="__codelineno-0-384" name="__codelineno-0-384" href="#__codelineno-0-384"></a>                        policy-lag of the new experience collected. The
+<a id="__codelineno-0-385" name="__codelineno-0-385" href="#__codelineno-0-385"></a>                        performance of the Sample Factory is best when
+<a id="__codelineno-0-386" name="__codelineno-0-386" href="#__codelineno-0-386"></a>                        experience is generated as more-or-lessuniform stream.
+<a id="__codelineno-0-387" name="__codelineno-0-387" href="#__codelineno-0-387"></a>                        Try increasing this to 100-200 seconds to smoothen the
+<a id="__codelineno-0-388" name="__codelineno-0-388" href="#__codelineno-0-388"></a>                        experience distribution in time right from the
+<a id="__codelineno-0-389" name="__codelineno-0-389" href="#__codelineno-0-389"></a>                        beginning (it will eventually spread out and settle
+<a id="__codelineno-0-390" name="__codelineno-0-390" href="#__codelineno-0-390"></a>                        anyways) (default: 0)
+<a id="__codelineno-0-391" name="__codelineno-0-391" href="#__codelineno-0-391"></a>  --decorrelate_envs_on_one_worker DECORRELATE_ENVS_ON_ONE_WORKER
+<a id="__codelineno-0-392" name="__codelineno-0-392" href="#__codelineno-0-392"></a>                        In addition to temporal decorrelation of worker
+<a id="__codelineno-0-393" name="__codelineno-0-393" href="#__codelineno-0-393"></a>                        processes, also decorrelate envs within one worker
+<a id="__codelineno-0-394" name="__codelineno-0-394" href="#__codelineno-0-394"></a>                        process. For environments with a fixed episode length
+<a id="__codelineno-0-395" name="__codelineno-0-395" href="#__codelineno-0-395"></a>                        it can prevent the reset from happening in the same
+<a id="__codelineno-0-396" name="__codelineno-0-396" href="#__codelineno-0-396"></a>                        rollout for all envs simultaneously, which makes
+<a id="__codelineno-0-397" name="__codelineno-0-397" href="#__codelineno-0-397"></a>                        experience collection more uniform. (default: True)
+<a id="__codelineno-0-398" name="__codelineno-0-398" href="#__codelineno-0-398"></a>  --actor_worker_gpus [ACTOR_WORKER_GPUS ...]
+<a id="__codelineno-0-399" name="__codelineno-0-399" href="#__codelineno-0-399"></a>                        By default, actor workers only use CPUs. Changes this
+<a id="__codelineno-0-400" name="__codelineno-0-400" href="#__codelineno-0-400"></a>                        if e.g. you need GPU-based rendering on the actors
+<a id="__codelineno-0-401" name="__codelineno-0-401" href="#__codelineno-0-401"></a>                        (default: [])
+<a id="__codelineno-0-402" name="__codelineno-0-402" href="#__codelineno-0-402"></a>  --set_workers_cpu_affinity SET_WORKERS_CPU_AFFINITY
+<a id="__codelineno-0-403" name="__codelineno-0-403" href="#__codelineno-0-403"></a>                        Whether to assign workers to specific CPU cores or
+<a id="__codelineno-0-404" name="__codelineno-0-404" href="#__codelineno-0-404"></a>                        not. The logic is beneficial for most workloads
+<a id="__codelineno-0-405" name="__codelineno-0-405" href="#__codelineno-0-405"></a>                        because prevents a lot of context switching.However
+<a id="__codelineno-0-406" name="__codelineno-0-406" href="#__codelineno-0-406"></a>                        for some environments it can be better to disable it,
+<a id="__codelineno-0-407" name="__codelineno-0-407" href="#__codelineno-0-407"></a>                        to allow one worker to use all cores some of the time.
+<a id="__codelineno-0-408" name="__codelineno-0-408" href="#__codelineno-0-408"></a>                        This can be the case for some DMLab environments with
+<a id="__codelineno-0-409" name="__codelineno-0-409" href="#__codelineno-0-409"></a>                        very expensive episode resetthat can use parallel CPU
+<a id="__codelineno-0-410" name="__codelineno-0-410" href="#__codelineno-0-410"></a>                        cores for level generation. (default: True)
+<a id="__codelineno-0-411" name="__codelineno-0-411" href="#__codelineno-0-411"></a>  --force_envs_single_thread FORCE_ENVS_SINGLE_THREAD
+<a id="__codelineno-0-412" name="__codelineno-0-412" href="#__codelineno-0-412"></a>                        Some environments may themselves use parallel
+<a id="__codelineno-0-413" name="__codelineno-0-413" href="#__codelineno-0-413"></a>                        libraries such as OpenMP or MKL. Since we parallelize
+<a id="__codelineno-0-414" name="__codelineno-0-414" href="#__codelineno-0-414"></a>                        environments on the level of workers, there is no need
+<a id="__codelineno-0-415" name="__codelineno-0-415" href="#__codelineno-0-415"></a>                        to keep this parallel semantic.This flag uses
+<a id="__codelineno-0-416" name="__codelineno-0-416" href="#__codelineno-0-416"></a>                        threadpoolctl to force libraries such as OpenMP and
+<a id="__codelineno-0-417" name="__codelineno-0-417" href="#__codelineno-0-417"></a>                        MKL to use only a single thread within the
+<a id="__codelineno-0-418" name="__codelineno-0-418" href="#__codelineno-0-418"></a>                        environment.Enabling this is recommended unless you
+<a id="__codelineno-0-419" name="__codelineno-0-419" href="#__codelineno-0-419"></a>                        are running fewer workers than CPU cores.
+<a id="__codelineno-0-420" name="__codelineno-0-420" href="#__codelineno-0-420"></a>                        threadpoolctl has caused a bunch of crashes in the
+<a id="__codelineno-0-421" name="__codelineno-0-421" href="#__codelineno-0-421"></a>                        past, so this feature is disabled by default at this
+<a id="__codelineno-0-422" name="__codelineno-0-422" href="#__codelineno-0-422"></a>                        moment. (default: False)
+<a id="__codelineno-0-423" name="__codelineno-0-423" href="#__codelineno-0-423"></a>  --default_niceness DEFAULT_NICENESS
+<a id="__codelineno-0-424" name="__codelineno-0-424" href="#__codelineno-0-424"></a>                        Niceness of the highest priority process (the
+<a id="__codelineno-0-425" name="__codelineno-0-425" href="#__codelineno-0-425"></a>                        learner). Values below zero require elevated
+<a id="__codelineno-0-426" name="__codelineno-0-426" href="#__codelineno-0-426"></a>                        privileges. (default: 0)
+<a id="__codelineno-0-427" name="__codelineno-0-427" href="#__codelineno-0-427"></a>  --log_to_file LOG_TO_FILE
+<a id="__codelineno-0-428" name="__codelineno-0-428" href="#__codelineno-0-428"></a>                        Whether to log to a file (sf_log.txt in the experiment
+<a id="__codelineno-0-429" name="__codelineno-0-429" href="#__codelineno-0-429"></a>                        folder) or not. If False, logs to stdout only. It can
+<a id="__codelineno-0-430" name="__codelineno-0-430" href="#__codelineno-0-430"></a>                        make sense to disable this in a slow server filesystem
+<a id="__codelineno-0-431" name="__codelineno-0-431" href="#__codelineno-0-431"></a>                        environment like NFS. (default: True)
+<a id="__codelineno-0-432" name="__codelineno-0-432" href="#__codelineno-0-432"></a>  --experiment_summaries_interval EXPERIMENT_SUMMARIES_INTERVAL
+<a id="__codelineno-0-433" name="__codelineno-0-433" href="#__codelineno-0-433"></a>                        How often in seconds we write avg. statistics about
+<a id="__codelineno-0-434" name="__codelineno-0-434" href="#__codelineno-0-434"></a>                        the experiment (reward, episode length, extra
+<a id="__codelineno-0-435" name="__codelineno-0-435" href="#__codelineno-0-435"></a>                        stats...) (default: 10)
+<a id="__codelineno-0-436" name="__codelineno-0-436" href="#__codelineno-0-436"></a>  --flush_summaries_interval FLUSH_SUMMARIES_INTERVAL
+<a id="__codelineno-0-437" name="__codelineno-0-437" href="#__codelineno-0-437"></a>                        How often do we flush tensorboard summaries (set to
+<a id="__codelineno-0-438" name="__codelineno-0-438" href="#__codelineno-0-438"></a>                        higher value for slow NFS-based server filesystems)
+<a id="__codelineno-0-439" name="__codelineno-0-439" href="#__codelineno-0-439"></a>                        (default: 30)
+<a id="__codelineno-0-440" name="__codelineno-0-440" href="#__codelineno-0-440"></a>  --stats_avg STATS_AVG
+<a id="__codelineno-0-441" name="__codelineno-0-441" href="#__codelineno-0-441"></a>                        How many episodes to average to measure performance
+<a id="__codelineno-0-442" name="__codelineno-0-442" href="#__codelineno-0-442"></a>                        (avg. reward etc) (default: 100)
+<a id="__codelineno-0-443" name="__codelineno-0-443" href="#__codelineno-0-443"></a>  --summaries_use_frameskip SUMMARIES_USE_FRAMESKIP
+<a id="__codelineno-0-444" name="__codelineno-0-444" href="#__codelineno-0-444"></a>                        Whether to multiply training steps by frameskip when
+<a id="__codelineno-0-445" name="__codelineno-0-445" href="#__codelineno-0-445"></a>                        recording summaries, FPS, etc. When this flag is set
+<a id="__codelineno-0-446" name="__codelineno-0-446" href="#__codelineno-0-446"></a>                        to True, x-axis for all summaries corresponds to the
+<a id="__codelineno-0-447" name="__codelineno-0-447" href="#__codelineno-0-447"></a>                        total number of simulated steps, i.e. with frameskip=4
+<a id="__codelineno-0-448" name="__codelineno-0-448" href="#__codelineno-0-448"></a>                        the x-axis value of 4 million will correspond to 1
+<a id="__codelineno-0-449" name="__codelineno-0-449" href="#__codelineno-0-449"></a>                        million frames observed by the policy. (default: True)
+<a id="__codelineno-0-450" name="__codelineno-0-450" href="#__codelineno-0-450"></a>  --heartbeat_interval HEARTBEAT_INTERVAL
+<a id="__codelineno-0-451" name="__codelineno-0-451" href="#__codelineno-0-451"></a>                        How often in seconds components send a heartbeat
+<a id="__codelineno-0-452" name="__codelineno-0-452" href="#__codelineno-0-452"></a>                        signal to the runner to verify they are not stuck
+<a id="__codelineno-0-453" name="__codelineno-0-453" href="#__codelineno-0-453"></a>                        (default: 20)
+<a id="__codelineno-0-454" name="__codelineno-0-454" href="#__codelineno-0-454"></a>  --heartbeat_reporting_interval HEARTBEAT_REPORTING_INTERVAL
+<a id="__codelineno-0-455" name="__codelineno-0-455" href="#__codelineno-0-455"></a>                        How often in seconds the runner checks for heartbeats
+<a id="__codelineno-0-456" name="__codelineno-0-456" href="#__codelineno-0-456"></a>                        (default: 180)
+<a id="__codelineno-0-457" name="__codelineno-0-457" href="#__codelineno-0-457"></a>  --train_for_env_steps TRAIN_FOR_ENV_STEPS
+<a id="__codelineno-0-458" name="__codelineno-0-458" href="#__codelineno-0-458"></a>                        Stop after all policies are trained for this many env
+<a id="__codelineno-0-459" name="__codelineno-0-459" href="#__codelineno-0-459"></a>                        steps (default: 10000000000)
+<a id="__codelineno-0-460" name="__codelineno-0-460" href="#__codelineno-0-460"></a>  --train_for_seconds TRAIN_FOR_SECONDS
+<a id="__codelineno-0-461" name="__codelineno-0-461" href="#__codelineno-0-461"></a>                        Stop training after this many seconds (default:
+<a id="__codelineno-0-462" name="__codelineno-0-462" href="#__codelineno-0-462"></a>                        10000000000)
+<a id="__codelineno-0-463" name="__codelineno-0-463" href="#__codelineno-0-463"></a>  --save_every_sec SAVE_EVERY_SEC
+<a id="__codelineno-0-464" name="__codelineno-0-464" href="#__codelineno-0-464"></a>                        Checkpointing rate (default: 120)
+<a id="__codelineno-0-465" name="__codelineno-0-465" href="#__codelineno-0-465"></a>  --keep_checkpoints KEEP_CHECKPOINTS
+<a id="__codelineno-0-466" name="__codelineno-0-466" href="#__codelineno-0-466"></a>                        Number of model checkpoints to keep (default: 2)
+<a id="__codelineno-0-467" name="__codelineno-0-467" href="#__codelineno-0-467"></a>  --load_checkpoint_kind {latest,best}
+<a id="__codelineno-0-468" name="__codelineno-0-468" href="#__codelineno-0-468"></a>                        Whether to load from latest or best checkpoint
+<a id="__codelineno-0-469" name="__codelineno-0-469" href="#__codelineno-0-469"></a>                        (default: latest)
+<a id="__codelineno-0-470" name="__codelineno-0-470" href="#__codelineno-0-470"></a>  --save_milestones_sec SAVE_MILESTONES_SEC
+<a id="__codelineno-0-471" name="__codelineno-0-471" href="#__codelineno-0-471"></a>                        Save intermediate checkpoints in a separate folder for
+<a id="__codelineno-0-472" name="__codelineno-0-472" href="#__codelineno-0-472"></a>                        later evaluation (default=never) (default: -1)
+<a id="__codelineno-0-473" name="__codelineno-0-473" href="#__codelineno-0-473"></a>  --save_best_every_sec SAVE_BEST_EVERY_SEC
+<a id="__codelineno-0-474" name="__codelineno-0-474" href="#__codelineno-0-474"></a>                        How often we check if we should save the policy with
+<a id="__codelineno-0-475" name="__codelineno-0-475" href="#__codelineno-0-475"></a>                        the best score ever (default: 5)
+<a id="__codelineno-0-476" name="__codelineno-0-476" href="#__codelineno-0-476"></a>  --save_best_metric SAVE_BEST_METRIC
+<a id="__codelineno-0-477" name="__codelineno-0-477" href="#__codelineno-0-477"></a>                        Save "best" policies based on this metric (just env
+<a id="__codelineno-0-478" name="__codelineno-0-478" href="#__codelineno-0-478"></a>                        reward by default) (default: reward)
+<a id="__codelineno-0-479" name="__codelineno-0-479" href="#__codelineno-0-479"></a>  --save_best_after SAVE_BEST_AFTER
+<a id="__codelineno-0-480" name="__codelineno-0-480" href="#__codelineno-0-480"></a>                        Start saving "best" policies after this many env steps
+<a id="__codelineno-0-481" name="__codelineno-0-481" href="#__codelineno-0-481"></a>                        to filter lucky episodes that succeed and dominate the
+<a id="__codelineno-0-482" name="__codelineno-0-482" href="#__codelineno-0-482"></a>                        statistics early on (default: 100000)
+<a id="__codelineno-0-483" name="__codelineno-0-483" href="#__codelineno-0-483"></a>  --benchmark BENCHMARK
+<a id="__codelineno-0-484" name="__codelineno-0-484" href="#__codelineno-0-484"></a>                        Benchmark mode (default: False)
+<a id="__codelineno-0-485" name="__codelineno-0-485" href="#__codelineno-0-485"></a>  --encoder_mlp_layers [ENCODER_MLP_LAYERS ...]
+<a id="__codelineno-0-486" name="__codelineno-0-486" href="#__codelineno-0-486"></a>                        In case of MLP encoder, sizes of layers to use. This
+<a id="__codelineno-0-487" name="__codelineno-0-487" href="#__codelineno-0-487"></a>                        is ignored if observations are images. To use this
+<a id="__codelineno-0-488" name="__codelineno-0-488" href="#__codelineno-0-488"></a>                        parameter from command line, omit the = sign and
+<a id="__codelineno-0-489" name="__codelineno-0-489" href="#__codelineno-0-489"></a>                        separate values with spaces, e.g. --encoder_mlp_layers
+<a id="__codelineno-0-490" name="__codelineno-0-490" href="#__codelineno-0-490"></a>                        256 128 64 (default: [512, 512])
+<a id="__codelineno-0-491" name="__codelineno-0-491" href="#__codelineno-0-491"></a>  --encoder_conv_architecture {convnet_simple,convnet_impala,convnet_atari,resnet_impala}
+<a id="__codelineno-0-492" name="__codelineno-0-492" href="#__codelineno-0-492"></a>                        Architecture of the convolutional encoder. See
+<a id="__codelineno-0-493" name="__codelineno-0-493" href="#__codelineno-0-493"></a>                        models.py for details. VizDoom and DMLab examples
+<a id="__codelineno-0-494" name="__codelineno-0-494" href="#__codelineno-0-494"></a>                        demonstrate how to define custom architectures.
+<a id="__codelineno-0-495" name="__codelineno-0-495" href="#__codelineno-0-495"></a>                        (default: convnet_simple)
+<a id="__codelineno-0-496" name="__codelineno-0-496" href="#__codelineno-0-496"></a>  --encoder_conv_mlp_layers [ENCODER_CONV_MLP_LAYERS ...]
+<a id="__codelineno-0-497" name="__codelineno-0-497" href="#__codelineno-0-497"></a>                        Optional fully connected layers after the
+<a id="__codelineno-0-498" name="__codelineno-0-498" href="#__codelineno-0-498"></a>                        convolutional encoder head. (default: [512])
+<a id="__codelineno-0-499" name="__codelineno-0-499" href="#__codelineno-0-499"></a>  --use_rnn USE_RNN     Whether to use RNN core in a policy or not (default:
+<a id="__codelineno-0-500" name="__codelineno-0-500" href="#__codelineno-0-500"></a>                        True)
+<a id="__codelineno-0-501" name="__codelineno-0-501" href="#__codelineno-0-501"></a>  --rnn_size RNN_SIZE   Size of the RNN hidden state in recurrent model (e.g.
+<a id="__codelineno-0-502" name="__codelineno-0-502" href="#__codelineno-0-502"></a>                        GRU or LSTM) (default: 512)
+<a id="__codelineno-0-503" name="__codelineno-0-503" href="#__codelineno-0-503"></a>  --rnn_type {gru,lstm}
+<a id="__codelineno-0-504" name="__codelineno-0-504" href="#__codelineno-0-504"></a>                        Type of RNN cell to use if use_rnn is True (default:
+<a id="__codelineno-0-505" name="__codelineno-0-505" href="#__codelineno-0-505"></a>                        gru)
+<a id="__codelineno-0-506" name="__codelineno-0-506" href="#__codelineno-0-506"></a>  --rnn_num_layers RNN_NUM_LAYERS
+<a id="__codelineno-0-507" name="__codelineno-0-507" href="#__codelineno-0-507"></a>                        Number of RNN layers to use if use_rnn is True
+<a id="__codelineno-0-508" name="__codelineno-0-508" href="#__codelineno-0-508"></a>                        (default: 1)
+<a id="__codelineno-0-509" name="__codelineno-0-509" href="#__codelineno-0-509"></a>  --decoder_mlp_layers [DECODER_MLP_LAYERS ...]
+<a id="__codelineno-0-510" name="__codelineno-0-510" href="#__codelineno-0-510"></a>                        Optional decoder MLP layers after the policy core. If
+<a id="__codelineno-0-511" name="__codelineno-0-511" href="#__codelineno-0-511"></a>                        empty (default) decoder is identity function.
+<a id="__codelineno-0-512" name="__codelineno-0-512" href="#__codelineno-0-512"></a>                        (default: [])
+<a id="__codelineno-0-513" name="__codelineno-0-513" href="#__codelineno-0-513"></a>  --nonlinearity {elu,relu,tanh}
+<a id="__codelineno-0-514" name="__codelineno-0-514" href="#__codelineno-0-514"></a>                        Type of nonlinearity to use. (default: elu)
+<a id="__codelineno-0-515" name="__codelineno-0-515" href="#__codelineno-0-515"></a>  --policy_initialization {orthogonal,xavier_uniform,torch_default}
+<a id="__codelineno-0-516" name="__codelineno-0-516" href="#__codelineno-0-516"></a>                        NN weight initialization (default: orthogonal)
+<a id="__codelineno-0-517" name="__codelineno-0-517" href="#__codelineno-0-517"></a>  --policy_init_gain POLICY_INIT_GAIN
+<a id="__codelineno-0-518" name="__codelineno-0-518" href="#__codelineno-0-518"></a>                        Gain parameter of PyTorch initialization schemas (i.e.
+<a id="__codelineno-0-519" name="__codelineno-0-519" href="#__codelineno-0-519"></a>                        Xavier) (default: 1.0)
+<a id="__codelineno-0-520" name="__codelineno-0-520" href="#__codelineno-0-520"></a>  --actor_critic_share_weights ACTOR_CRITIC_SHARE_WEIGHTS
+<a id="__codelineno-0-521" name="__codelineno-0-521" href="#__codelineno-0-521"></a>                        Whether to share the weights between policy and value
+<a id="__codelineno-0-522" name="__codelineno-0-522" href="#__codelineno-0-522"></a>                        function (default: True)
+<a id="__codelineno-0-523" name="__codelineno-0-523" href="#__codelineno-0-523"></a>  --adaptive_stddev ADAPTIVE_STDDEV
+<a id="__codelineno-0-524" name="__codelineno-0-524" href="#__codelineno-0-524"></a>                        Only for continuous action distributions, whether
+<a id="__codelineno-0-525" name="__codelineno-0-525" href="#__codelineno-0-525"></a>                        stddev is state-dependent or just a single learned
+<a id="__codelineno-0-526" name="__codelineno-0-526" href="#__codelineno-0-526"></a>                        parameter (default: True)
+<a id="__codelineno-0-527" name="__codelineno-0-527" href="#__codelineno-0-527"></a>  --continuous_tanh_scale CONTINUOUS_TANH_SCALE
+<a id="__codelineno-0-528" name="__codelineno-0-528" href="#__codelineno-0-528"></a>                        Only for continuous action distributions, whether to
+<a id="__codelineno-0-529" name="__codelineno-0-529" href="#__codelineno-0-529"></a>                        use tanh squashing and what scale to use. Applies
+<a id="__codelineno-0-530" name="__codelineno-0-530" href="#__codelineno-0-530"></a>                        tanh(mu / scale) * scale to distribution means.
+<a id="__codelineno-0-531" name="__codelineno-0-531" href="#__codelineno-0-531"></a>                        Experimental. Currently only works with
+<a id="__codelineno-0-532" name="__codelineno-0-532" href="#__codelineno-0-532"></a>                        adaptive_stddev=False (TODO). (default: 0.0)
+<a id="__codelineno-0-533" name="__codelineno-0-533" href="#__codelineno-0-533"></a>  --initial_stddev INITIAL_STDDEV
+<a id="__codelineno-0-534" name="__codelineno-0-534" href="#__codelineno-0-534"></a>                        Initial value for non-adaptive stddev. Only makes
+<a id="__codelineno-0-535" name="__codelineno-0-535" href="#__codelineno-0-535"></a>                        sense for continuous action spaces (default: 1.0)
+<a id="__codelineno-0-536" name="__codelineno-0-536" href="#__codelineno-0-536"></a>  --use_env_info_cache USE_ENV_INFO_CACHE
+<a id="__codelineno-0-537" name="__codelineno-0-537" href="#__codelineno-0-537"></a>                        Whether to use cached env info (default: False)
+<a id="__codelineno-0-538" name="__codelineno-0-538" href="#__codelineno-0-538"></a>  --env_gpu_actions ENV_GPU_ACTIONS
+<a id="__codelineno-0-539" name="__codelineno-0-539" href="#__codelineno-0-539"></a>                        Set to true if environment expects actions on GPU
+<a id="__codelineno-0-540" name="__codelineno-0-540" href="#__codelineno-0-540"></a>                        (i.e. as a GPU-side PyTorch tensor) (default: False)
+<a id="__codelineno-0-541" name="__codelineno-0-541" href="#__codelineno-0-541"></a>  --env_gpu_observations ENV_GPU_OBSERVATIONS
+<a id="__codelineno-0-542" name="__codelineno-0-542" href="#__codelineno-0-542"></a>                        Setting this to True together with non-empty
+<a id="__codelineno-0-543" name="__codelineno-0-543" href="#__codelineno-0-543"></a>                        --actor_worker_gpus will make observations GPU-side
+<a id="__codelineno-0-544" name="__codelineno-0-544" href="#__codelineno-0-544"></a>                        PyTorch tensors. Otherwise data will be on CPU. For
+<a id="__codelineno-0-545" name="__codelineno-0-545" href="#__codelineno-0-545"></a>                        CPU-based envs just set --actor_worker_gpus to empty
+<a id="__codelineno-0-546" name="__codelineno-0-546" href="#__codelineno-0-546"></a>                        list then this parameter does not matter. (default:
+<a id="__codelineno-0-547" name="__codelineno-0-547" href="#__codelineno-0-547"></a>                        True)
+<a id="__codelineno-0-548" name="__codelineno-0-548" href="#__codelineno-0-548"></a>  --env_frameskip ENV_FRAMESKIP
+<a id="__codelineno-0-549" name="__codelineno-0-549" href="#__codelineno-0-549"></a>                        Number of frames for action repeat (frame skipping).
+<a id="__codelineno-0-550" name="__codelineno-0-550" href="#__codelineno-0-550"></a>                        Setting this to &gt;1 will not add any wrappers that will
+<a id="__codelineno-0-551" name="__codelineno-0-551" href="#__codelineno-0-551"></a>                        do frame-skipping, although this can be used in the
+<a id="__codelineno-0-552" name="__codelineno-0-552" href="#__codelineno-0-552"></a>                        environment factory function to add these wrappers or
+<a id="__codelineno-0-553" name="__codelineno-0-553" href="#__codelineno-0-553"></a>                        to tell the environment itself to skip a desired
+<a id="__codelineno-0-554" name="__codelineno-0-554" href="#__codelineno-0-554"></a>                        number of frames i.e. as it is done in VizDoom. FPS
+<a id="__codelineno-0-555" name="__codelineno-0-555" href="#__codelineno-0-555"></a>                        metrics will be multiplied by the frameskip value,
+<a id="__codelineno-0-556" name="__codelineno-0-556" href="#__codelineno-0-556"></a>                        i.e. 100000FPS with frameskip=4 actually corresponds
+<a id="__codelineno-0-557" name="__codelineno-0-557" href="#__codelineno-0-557"></a>                        to 100000/4=25000 samples per second observed by the
+<a id="__codelineno-0-558" name="__codelineno-0-558" href="#__codelineno-0-558"></a>                        policy. Frameskip=1 (default) means no frameskip, we
+<a id="__codelineno-0-559" name="__codelineno-0-559" href="#__codelineno-0-559"></a>                        process every frame. (default: 1)
+<a id="__codelineno-0-560" name="__codelineno-0-560" href="#__codelineno-0-560"></a>  --env_framestack ENV_FRAMESTACK
+<a id="__codelineno-0-561" name="__codelineno-0-561" href="#__codelineno-0-561"></a>                        Frame stacking (only used in Atari, and it is usually
+<a id="__codelineno-0-562" name="__codelineno-0-562" href="#__codelineno-0-562"></a>                        set to 4) (default: 1)
+<a id="__codelineno-0-563" name="__codelineno-0-563" href="#__codelineno-0-563"></a>  --pixel_format PIXEL_FORMAT
+<a id="__codelineno-0-564" name="__codelineno-0-564" href="#__codelineno-0-564"></a>                        PyTorch expects CHW by default, Ray &amp; TensorFlow
+<a id="__codelineno-0-565" name="__codelineno-0-565" href="#__codelineno-0-565"></a>                        expect HWC (default: CHW)
+<a id="__codelineno-0-566" name="__codelineno-0-566" href="#__codelineno-0-566"></a>  --use_record_episode_statistics USE_RECORD_EPISODE_STATISTICS
+<a id="__codelineno-0-567" name="__codelineno-0-567" href="#__codelineno-0-567"></a>                        Whether to use gym RecordEpisodeStatistics wrapper to
+<a id="__codelineno-0-568" name="__codelineno-0-568" href="#__codelineno-0-568"></a>                        keep track of reward (default: False)
+<a id="__codelineno-0-569" name="__codelineno-0-569" href="#__codelineno-0-569"></a>  --episode_counter EPISODE_COUNTER
+<a id="__codelineno-0-570" name="__codelineno-0-570" href="#__codelineno-0-570"></a>                        Add wrapper to each env which will count the number of
+<a id="__codelineno-0-571" name="__codelineno-0-571" href="#__codelineno-0-571"></a>                        episodes for each env. (default: False)
+<a id="__codelineno-0-572" name="__codelineno-0-572" href="#__codelineno-0-572"></a>  --with_wandb WITH_WANDB
+<a id="__codelineno-0-573" name="__codelineno-0-573" href="#__codelineno-0-573"></a>                        Enables Weights and Biases integration (default:
+<a id="__codelineno-0-574" name="__codelineno-0-574" href="#__codelineno-0-574"></a>                        False)
+<a id="__codelineno-0-575" name="__codelineno-0-575" href="#__codelineno-0-575"></a>  --wandb_user WANDB_USER
+<a id="__codelineno-0-576" name="__codelineno-0-576" href="#__codelineno-0-576"></a>                        WandB username (entity). Must be specified from
+<a id="__codelineno-0-577" name="__codelineno-0-577" href="#__codelineno-0-577"></a>                        command line! Also see
+<a id="__codelineno-0-578" name="__codelineno-0-578" href="#__codelineno-0-578"></a>                        https://docs.wandb.ai/quickstart#1.-set-up-wandb
+<a id="__codelineno-0-579" name="__codelineno-0-579" href="#__codelineno-0-579"></a>                        (default: None)
+<a id="__codelineno-0-580" name="__codelineno-0-580" href="#__codelineno-0-580"></a>  --wandb_project WANDB_PROJECT
+<a id="__codelineno-0-581" name="__codelineno-0-581" href="#__codelineno-0-581"></a>                        WandB "Project" (default: sample_factory)
+<a id="__codelineno-0-582" name="__codelineno-0-582" href="#__codelineno-0-582"></a>  --wandb_group WANDB_GROUP
+<a id="__codelineno-0-583" name="__codelineno-0-583" href="#__codelineno-0-583"></a>                        WandB "Group" (to group your experiments). By default
+<a id="__codelineno-0-584" name="__codelineno-0-584" href="#__codelineno-0-584"></a>                        this is the name of the env. (default: None)
+<a id="__codelineno-0-585" name="__codelineno-0-585" href="#__codelineno-0-585"></a>  --wandb_job_type WANDB_JOB_TYPE
+<a id="__codelineno-0-586" name="__codelineno-0-586" href="#__codelineno-0-586"></a>                        WandB job type (default: SF)
+<a id="__codelineno-0-587" name="__codelineno-0-587" href="#__codelineno-0-587"></a>  --wandb_tags [WANDB_TAGS ...]
+<a id="__codelineno-0-588" name="__codelineno-0-588" href="#__codelineno-0-588"></a>                        Tags can help with finding experiments in WandB web
+<a id="__codelineno-0-589" name="__codelineno-0-589" href="#__codelineno-0-589"></a>                        console (default: [])
+<a id="__codelineno-0-590" name="__codelineno-0-590" href="#__codelineno-0-590"></a>  --wandb_dir WANDB_DIR
+<a id="__codelineno-0-591" name="__codelineno-0-591" href="#__codelineno-0-591"></a>                        Logging Directory for WandB (default:
+<a id="__codelineno-0-592" name="__codelineno-0-592" href="#__codelineno-0-592"></a>                        /home/runner/work/sample-factory/sample-factory/wandb)
+<a id="__codelineno-0-593" name="__codelineno-0-593" href="#__codelineno-0-593"></a>  --with_pbt WITH_PBT   Enables population-based training (PBT) (default:
+<a id="__codelineno-0-594" name="__codelineno-0-594" href="#__codelineno-0-594"></a>                        False)
+<a id="__codelineno-0-595" name="__codelineno-0-595" href="#__codelineno-0-595"></a>  --pbt_mix_policies_in_one_env PBT_MIX_POLICIES_IN_ONE_ENV
+<a id="__codelineno-0-596" name="__codelineno-0-596" href="#__codelineno-0-596"></a>                        For multi-agent envs, whether we mix different
+<a id="__codelineno-0-597" name="__codelineno-0-597" href="#__codelineno-0-597"></a>                        policies in one env. (default: True)
+<a id="__codelineno-0-598" name="__codelineno-0-598" href="#__codelineno-0-598"></a>  --pbt_period_env_steps PBT_PERIOD_ENV_STEPS
+<a id="__codelineno-0-599" name="__codelineno-0-599" href="#__codelineno-0-599"></a>                        Periodically replace the worst policies with the best
+<a id="__codelineno-0-600" name="__codelineno-0-600" href="#__codelineno-0-600"></a>                        ones and perturb the hyperparameters (default:
+<a id="__codelineno-0-601" name="__codelineno-0-601" href="#__codelineno-0-601"></a>                        5000000)
+<a id="__codelineno-0-602" name="__codelineno-0-602" href="#__codelineno-0-602"></a>  --pbt_start_mutation PBT_START_MUTATION
+<a id="__codelineno-0-603" name="__codelineno-0-603" href="#__codelineno-0-603"></a>                        Allow initial diversification, start PBT after this
+<a id="__codelineno-0-604" name="__codelineno-0-604" href="#__codelineno-0-604"></a>                        many env steps (default: 20000000)
+<a id="__codelineno-0-605" name="__codelineno-0-605" href="#__codelineno-0-605"></a>  --pbt_replace_fraction PBT_REPLACE_FRACTION
+<a id="__codelineno-0-606" name="__codelineno-0-606" href="#__codelineno-0-606"></a>                        A portion of policies performing worst to be replace
+<a id="__codelineno-0-607" name="__codelineno-0-607" href="#__codelineno-0-607"></a>                        by better policies (rounded up) (default: 0.3)
+<a id="__codelineno-0-608" name="__codelineno-0-608" href="#__codelineno-0-608"></a>  --pbt_mutation_rate PBT_MUTATION_RATE
+<a id="__codelineno-0-609" name="__codelineno-0-609" href="#__codelineno-0-609"></a>                        Probability that a parameter mutates (default: 0.15)
+<a id="__codelineno-0-610" name="__codelineno-0-610" href="#__codelineno-0-610"></a>  --pbt_replace_reward_gap PBT_REPLACE_REWARD_GAP
+<a id="__codelineno-0-611" name="__codelineno-0-611" href="#__codelineno-0-611"></a>                        Relative gap in true reward when replacing weights of
+<a id="__codelineno-0-612" name="__codelineno-0-612" href="#__codelineno-0-612"></a>                        the policy with a better performing one (default: 0.1)
+<a id="__codelineno-0-613" name="__codelineno-0-613" href="#__codelineno-0-613"></a>  --pbt_replace_reward_gap_absolute PBT_REPLACE_REWARD_GAP_ABSOLUTE
+<a id="__codelineno-0-614" name="__codelineno-0-614" href="#__codelineno-0-614"></a>                        Absolute gap in true reward when replacing weights of
+<a id="__codelineno-0-615" name="__codelineno-0-615" href="#__codelineno-0-615"></a>                        the policy with a better performing one (default:
+<a id="__codelineno-0-616" name="__codelineno-0-616" href="#__codelineno-0-616"></a>                        1e-06)
+<a id="__codelineno-0-617" name="__codelineno-0-617" href="#__codelineno-0-617"></a>  --pbt_optimize_gamma PBT_OPTIMIZE_GAMMA
+<a id="__codelineno-0-618" name="__codelineno-0-618" href="#__codelineno-0-618"></a>                        Whether to optimize gamma, discount factor, or not
+<a id="__codelineno-0-619" name="__codelineno-0-619" href="#__codelineno-0-619"></a>                        (experimental) (default: False)
+<a id="__codelineno-0-620" name="__codelineno-0-620" href="#__codelineno-0-620"></a>  --pbt_target_objective PBT_TARGET_OBJECTIVE
+<a id="__codelineno-0-621" name="__codelineno-0-621" href="#__codelineno-0-621"></a>                        Policy stat to optimize with PBT. true_objective
+<a id="__codelineno-0-622" name="__codelineno-0-622" href="#__codelineno-0-622"></a>                        (default) is equal to raw env reward if not specified,
+<a id="__codelineno-0-623" name="__codelineno-0-623" href="#__codelineno-0-623"></a>                        but can also be any other per-policy stat.For DMlab-30
+<a id="__codelineno-0-624" name="__codelineno-0-624" href="#__codelineno-0-624"></a>                        use value "dmlab_target_objective" (which is capped
+<a id="__codelineno-0-625" name="__codelineno-0-625" href="#__codelineno-0-625"></a>                        human normalized score) (default: true_objective)
+<a id="__codelineno-0-626" name="__codelineno-0-626" href="#__codelineno-0-626"></a>  --pbt_perturb_min PBT_PERTURB_MIN
+<a id="__codelineno-0-627" name="__codelineno-0-627" href="#__codelineno-0-627"></a>                        When PBT mutates a float hyperparam, it samples the
+<a id="__codelineno-0-628" name="__codelineno-0-628" href="#__codelineno-0-628"></a>                        change magnitude randomly from the uniform
+<a id="__codelineno-0-629" name="__codelineno-0-629" href="#__codelineno-0-629"></a>                        distribution [pbt_perturb_min, pbt_perturb_max]
+<a id="__codelineno-0-630" name="__codelineno-0-630" href="#__codelineno-0-630"></a>                        (default: 1.1)
+<a id="__codelineno-0-631" name="__codelineno-0-631" href="#__codelineno-0-631"></a>  --pbt_perturb_max PBT_PERTURB_MAX
+<a id="__codelineno-0-632" name="__codelineno-0-632" href="#__codelineno-0-632"></a>                        When PBT mutates a float hyperparam, it samples the
+<a id="__codelineno-0-633" name="__codelineno-0-633" href="#__codelineno-0-633"></a>                        change magnitude randomly from the uniform
+<a id="__codelineno-0-634" name="__codelineno-0-634" href="#__codelineno-0-634"></a>                        distribution [pbt_perturb_min, pbt_perturb_max]
+<a id="__codelineno-0-635" name="__codelineno-0-635" href="#__codelineno-0-635"></a>                        (default: 1.5)
 </code></pre></div>
 
 
@@ -3174,7 +3176,7 @@ Other environments may have other custom params than can also be viewed with <co
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="February 28, 2023 05:44:08 UTC">February 28, 2023</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 30, 2026 02:57:50 UTC">December 30, 2026</span>
   </span>
 
     
@@ -3201,6 +3203,7 @@ Other environments may have other custom params than can also be viewed with <co
       
         <a href="mailto:petrenko@usc.edu">Aleksei Petrenko</a>, 
         <a href="mailto:apetrenko1991@gmail.com">Aleksei Petrenko</a>, 
+        <a href="mailto:158636278+casafeng@users.noreply.github.com">Angelo Zhang</a>, 
         <a href="mailto:not.committed.yet">Not Committed Yet</a>
     </nav>
   </span>
