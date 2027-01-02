@@ -5,7 +5,7 @@ import gymnasium as gym
 import numpy as np
 import pytest
 
-from sample_factory.envs.env_wrappers import MaxAndSkipEnv, RecordingWrapper
+from sample_factory.envs.env_wrappers import MaxAndSkipEnv, PixelFormatChwWrapper, RecordingWrapper
 
 
 class _FrameSequenceEnv(gym.Env):
@@ -71,3 +71,27 @@ def test_recording_wrapper_skips_missing_frames(tmp_path: Path, missing_frame):
     completed_episode_dir = tmp_path / "ep_000_p0_r2.00"
     assert [path.name for path in completed_episode_dir.glob("*.png")] == ["00000.png"]
     assert json.loads((completed_episode_dir / "actions.json").read_text()) == [0, 1]
+
+
+class _DictImageEnv(gym.Env):
+    # one space object shared by all instances, keys not in sorted order
+    observation_space = gym.spaces.Dict(
+        [
+            ("obs", gym.spaces.Box(0, 255, shape=(8, 6, 3), dtype=np.uint8)),
+            ("measurements", gym.spaces.Box(-1.0, 1.0, shape=(2,), dtype=np.float32)),
+        ]
+    )
+    action_space = gym.spaces.Discrete(2)
+
+    def reset(self, *, seed=None, options=None):
+        return dict(obs=np.zeros((8, 6, 3), dtype=np.uint8), measurements=np.zeros(2, dtype=np.float32)), {}
+
+
+def test_pixel_format_chw_does_not_modify_the_wrapped_env_space():
+    envs = [PixelFormatChwWrapper(_DictImageEnv()) for _ in range(2)]
+
+    for env in envs:
+        assert list(env.observation_space.keys()) == ["obs", "measurements"]
+        assert env.observation_space["obs"] == gym.spaces.Box(0, 255, shape=(3, 8, 6), dtype=np.uint8)
+        assert env.reset()[0]["obs"].shape == (3, 8, 6)
+    assert _DictImageEnv.observation_space["obs"].shape == (8, 6, 3)
