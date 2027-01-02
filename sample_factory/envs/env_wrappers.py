@@ -5,6 +5,7 @@ Gym env wrappers that make the environment suitable for the RL algorithms.
 
 import json
 import os
+from collections import OrderedDict
 from os.path import join
 from typing import Any, Dict, Tuple, Union
 
@@ -169,8 +170,7 @@ class PixelFormatChwWrapper(ObservationWrapper):
         new_img_obs_space = spaces.Box(low, high, shape=new_shape, dtype=dtype)
 
         if self.dict_obs_space:
-            self.observation_space = env.observation_space
-            self.observation_space.spaces["obs"] = new_img_obs_space
+            self.observation_space = spaces.Dict(OrderedDict(env.observation_space.spaces, obs=new_img_obs_space))
         else:
             self.observation_space = new_img_obs_space
 
