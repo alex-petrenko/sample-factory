@@ -288,7 +288,9 @@ class SequentialVectorizeWrapper(Wrapper, TrainingInfoInterface, RewardShapingIn
                 self.obs[key][idx] = x
 
             if self.rew is None:
-                self.rew = rew.repeat(len(self.envs))
+                # envs can return an integer reward first and a fractional one later (e.g. 0, then 0.5),
+                # writing the latter into an integer buffer would truncate it
+                self.rew = (rew if rew.is_floating_point() else rew.float()).repeat(len(self.envs))
                 self.terminated = terminated.repeat(len(self.envs))
                 self.truncated = truncated.repeat(len(self.envs))
 

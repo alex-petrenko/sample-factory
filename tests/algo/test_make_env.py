@@ -1,5 +1,7 @@
 import gymnasium as gym
 import numpy as np
+import pytest
+import torch
 
 from sample_factory.algo.utils.make_env import BatchedVecEnv, SequentialVectorizeWrapper
 from sample_factory.envs.env_utils import (
@@ -67,3 +69,36 @@ def test_vector_env_interface_missing_in_some_envs():
     assert [getattr(env, "training_info", None) for env in training_info_envs] == [{}, None, {}]
 
     assert _vectorize([_RewardShapingEnv(), _Env(), _RewardShapingEnv()]).get_default_reward_shaping() is None
+
+
+class _ScriptedRewardEnv(_Env):
+    """Returns its rewards one by one, starting over after the last one."""
+
+    def __init__(self, rewards):
+        self.rewards = rewards
+        self.num_steps = 0
+
+    def step(self, action):
+        reward = self.rewards[self.num_steps % len(self.rewards)]
+        self.num_steps += 1
+        return np.zeros(2, np.float32), reward, False, False, {}
+
+
+@pytest.mark.parametrize(
+    "rewards",
+    [
+        (0, 0.5, -0.25),  # e.g. MiniGrid: int zero on every step until the goal is reached
+        (0.0, 0.5, -0.25),
+        (False, 0.5, 2),
+        (np.int64(0), np.float64(0.5), np.float32(-0.25)),
+        (0, -1, 20),
+    ],
+)
+def test_vector_env_rewards_are_not_truncated(rewards):
+    num_envs = 3
+    vec = _vectorize([_ScriptedRewardEnv(rewards) for _ in range(num_envs)])
+    vec.reset()
+
+    for expected in rewards:
+        _, rew, *_ = vec.step(torch.zeros(num_envs, dtype=torch.int64))
+        assert rew.tolist() == [float(expected)] * num_envs
